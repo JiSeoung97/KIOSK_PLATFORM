@@ -1,0 +1,29 @@
+{
+  "name": "@kiosk/gwangju",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Gwangju Kiosk Web Application",
+  "scripts": {
+    "dev": "vite --port 3003",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest",
+    "clean": "rimraf dist node_modules"
+  },
+  "dependencies": {
+    "@kiosk/shared": "workspace:*",
+    "vue": "^3.4.21",
+    "vue-router": "^4.3.0",
+    "pinia": "^2.1.7",
+    "pinia-plugin-persistedstate": "^3.2.1",
+    "axios": "^1.6.7",
+    "@vueuse/core": "^10.9.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.0.4",
+    "vite": "^5.1.6",
+    "vitest": "^1.3.1",
+    "sass": "^1.72.0"
+  }
+}

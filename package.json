@@ -1,0 +1,42 @@
+{
+  "name": "kiosk-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Multi-region Kiosk Web Platform for Incheon Airport, Dongseongro, and Gwangju",
+  "author": "Yoon JongHo <yoon@inofriends.com>",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git@github.com:waterlabel/Kiosk_platform.git"
+  },
+  "packageManager": "pnpm@10.17.1",
+  "scripts": {
+    "dev": "pnpm -r --parallel run dev",
+    "build": "pnpm -r run build",
+    "preview": "pnpm -r run preview",
+    "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs --fix --ignore-path .gitignore",
+    "format": "prettier --write packages/*/src/**/*.{js,vue,scss,json}",
+    "test": "pnpm -r run test",
+    "storybook": "pnpm --filter @kiosk/shared run storybook",
+    "clean": "pnpm -r run clean && rimraf node_modules",
+    "install:all": "pnpm install",
+    "build:shared": "pnpm --filter @kiosk/shared run build",
+    "dev:incheon": "pnpm --filter @kiosk/incheon run dev",
+    "dev:dongseongro": "pnpm --filter @kiosk/dongseongro run dev",
+    "dev:gwangju": "pnpm --filter @kiosk/gwangju run dev"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.0.4",
+    "@vue/eslint-config-prettier": "^9.0.0",
+    "eslint": "^8.57.0",
+    "eslint-plugin-vue": "^9.23.0",
+    "prettier": "^3.2.5",
+    "rimraf": "^5.0.5",
+    "sass": "^1.72.0",
+    "vite": "^5.1.6"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "pnpm": ">=10.0.0"
+  }
+}
