@@ -46,3 +46,7 @@ storybook-static/
 # Lock files (pnpm을 사용하므로 다른 lock 파일 제외)
 package-lock.json
 yarn.lock
+
+# gemini
+.gemini/
+.progress_text/
