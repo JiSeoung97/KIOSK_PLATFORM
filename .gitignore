@@ -50,3 +50,6 @@ yarn.lock
 # gemini
 .gemini/
 .progress_text/
+
+#claude
+.claude/
