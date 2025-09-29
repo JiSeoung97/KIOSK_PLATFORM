@@ -6,7 +6,7 @@ import { ref } from 'vue'
 import { useRoute } from 'vue-router'
 // {{route.params.kioskNm}}
 const route = useRoute()
-let kiosk = ref(Number(route.params.kioskNm))
+let kiosk = ref(Number(route.params.kioskNum))
 </script>
 
 <template>
@@ -76,7 +76,7 @@ let kiosk = ref(Number(route.params.kioskNm))
 main {
   width: 144rem;
   height: 194rem;
-  background-image: url('../../public/images/backgroundImg.jpg');
+  background-image: url('/images/backgroundImg.jpg');
 }
 header {
   display: flex;
