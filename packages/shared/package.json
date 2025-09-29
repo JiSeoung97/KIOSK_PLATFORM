@@ -3,17 +3,18 @@
   "version": "0.1.0",
   "type": "module",
   "description": "Shared components and utilities for Kiosk Platform",
-  "main": "./dist/index.js",
+  "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "exports": {
     ".": {
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
-    },
-    "./components": "./src/components/index.js",
-    "./composables": "./src/composables/index.js",
-    "./styles": "./src/styles/index.scss"
+    }
   },
+  "files": [
+    "dist",
+    "src"
+  ],
   "scripts": {
     "dev": "vite build --watch",
     "build": "vite build",

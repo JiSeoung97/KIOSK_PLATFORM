@@ -15,7 +15,7 @@
     "dev:incheon": "pnpm --filter @kiosk/incheon run dev",
     "dev:dongseongro": "pnpm --filter @kiosk/dongseongro run dev",
     "dev:gwangju": "pnpm --filter @kiosk/gwangju run dev",
-    "build": "pnpm --filter @kiosk/incheon run build",
+    "build": "pnpm --filter @kiosk/shared run build && pnpm --filter @kiosk/incheon run build",
     "build:all": "pnpm build:shared && pnpm build:apps",
     "build:shared": "pnpm --filter @kiosk/shared run build",
     "build:apps": "pnpm --filter '@kiosk/incheon' --filter '@kiosk/dongseongro' --filter '@kiosk/gwangju' run build",
