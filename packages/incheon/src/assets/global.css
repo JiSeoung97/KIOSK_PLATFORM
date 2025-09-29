@@ -1,0 +1,25 @@
+/* 전역 리셋 및 기본 스타일 */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Pretendard Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* 라우터 뷰 기본 스타일 */
+#app {
+  min-height: 100vh;
+}
+
+/* HomeView 전용 스타일은 HomeView.vue에서 scoped로 처리 */
