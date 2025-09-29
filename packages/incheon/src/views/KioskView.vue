@@ -2,7 +2,7 @@
 // 스크립트 로직
 import CongestionQRCard from '@/components/CongestionQRCard.vue'
 import WeatherCard from '@/components/WeatherCard.vue'
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 // {{route.params.kioskNm}}
 const route = useRoute()
