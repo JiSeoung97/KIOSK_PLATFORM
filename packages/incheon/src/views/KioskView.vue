@@ -151,7 +151,7 @@ header {
   justify-content: space-between;
   width: 100%;
   height: 260px;
-  padding: 0 90px; /* Add some padding */
+  padding: 0 73px; /* Add some padding */
   box-sizing: border-box;
 }
 
@@ -197,6 +197,8 @@ header {
   margin-top: auto;
   margin-left: auto;
   gap: 59.815px;
+  margin-right: 73px;
+  margin-bottom: 100px;
 }
 
 .box {
