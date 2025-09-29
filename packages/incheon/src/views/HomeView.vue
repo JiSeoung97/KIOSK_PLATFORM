@@ -15,9 +15,9 @@
       </div>
     </div>
 
-    <div class="test-links">
+    <!-- <div class="test-links">
       <router-link to="/test-shared" class="test-link"> 🎨 디자인 시스템 테스트 </router-link>
-    </div>
+    </div> -->
   </div>
 </template>
 
