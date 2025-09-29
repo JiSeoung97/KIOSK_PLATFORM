@@ -72,13 +72,14 @@ onMounted(() => {
       </header>
       <div id="contents">
         <div class="content-column">
-          <video
+          <!-- <video
             src="/video/invisibleEx.webm"
             autoplay
             muted
             loop
             playsinline
-          ></video>
+          ></video> -->
+          <img src="/video/sequence.gif" />
         </div>
         <div class="content-column">
           <div id="weathers">
