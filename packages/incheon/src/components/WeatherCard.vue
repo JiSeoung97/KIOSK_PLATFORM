@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue'
+
 let weather = ref({
   koWeather: '흐림',
   enWeather: 'Cloudy',

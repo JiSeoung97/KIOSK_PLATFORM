@@ -79,7 +79,7 @@ onMounted(() => {
             loop
             playsinline
           ></video> -->
-          <img src="/video/sequence.gif" />
+          <img id="gifImg" src="/video/sequence.gif" />
         </div>
         <div class="content-column">
           <div id="weathers">
@@ -137,13 +137,19 @@ header {
 }
 
 .content-column {
-  flex: 1; /* 50% width */
+  /* flex: 1; 50% width */
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   padding: 20px;
   box-sizing: border-box;
+}
+.content-column:first-child {
+  flex: 0.525;
+}
+.content-column:last-child {
+  flex: 0.475;
 }
 
 .content-column video {
@@ -155,7 +161,8 @@ header {
 #weathers {
   display: flex;
   flex-direction: row;
-  gap: 54px;
+  width: 882px;
+  justify-content: space-between;
   margin-bottom: 54px;
 }
 
@@ -183,7 +190,11 @@ header {
   background: rgba(66, 128, 179, 0.5);
   margin-top: 106px;
 }
-
+#gifImg {
+  display: flex;
+  width: 100%;
+  object-fit: contain;
+}
 .icon {
   height: 2.87575rem;
   width: 2.87575rem;
