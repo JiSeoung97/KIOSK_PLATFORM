@@ -99,6 +99,7 @@ onMounted(() => {
 :root {
   --kiosk-width: 2160px;
   --kiosk-height: 2920px;
+  font-size: 15px !important;
 }
 
 main {
@@ -113,6 +114,7 @@ main {
   flex-direction: column; */
   /* 뷰포트 크기에 맞게 스케일 조정 */
   transform-origin: top left;
+  font-size: 15px;
 }
 
 /* 또는 뷰포트 단위 사용 */
@@ -132,18 +134,24 @@ body.kiosk-view {
 header {
   display: flex;
   justify-content: space-between;
-  height: 17.3908rem;
-  width: 144rem;
+  /* height: 17.3908rem; */
+  /* width: 144rem; */
+  width: 100%;
+  height: 260px;
 }
 
 video {
-  width: 70.82306rem;
-  height: 166.88075rem;
+  /* width: 70.82306rem;
+  height: 166.88075rem; */
+  width: 100%;
+  height: auto;
+  max-height: 100%;
   object-fit: contain;
 }
 #contents {
   width: 100%;
-  height: 100vh;
+  /* height: 100vh; */
+  height: calc(2920px - 260px);
   flex: 1;
   display: flex;
   flex-direction: row;
@@ -157,6 +165,10 @@ video {
 }
 #gifImg {
   padding: 0;
+  width: 1080px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 #ino {
   display: inline-flex;
@@ -170,26 +182,34 @@ video {
 }
 .content {
   flex-direction: column;
-  width: 72rem;
-  height: 2670px;
+  /* width: 72rem; */
+  width: 1080px;
+  /* height: 2670px; */
   display: flex;
-  padding: 0.51925rem 5.76344rem 9.03731rem 5.60769rem;
-  flex-direction: column;
-  align-items: center;
+  /* padding: 0.51925rem 5.76344rem 9.03731rem 5.60769rem; */
+  padding: 8px 86px 135px 84px;
+  position: relative;
+  /* flex-direction: column;
+  align-items: center; */
 }
 .box {
   display: inline-flex;
   color: #fff;
   font-family: 'Pretendard Variable';
-  font-size: 3.625rem;
+  /* font-size: 3.625rem; */
+  font-size: 54px;
   font-style: normal;
   font-weight: 700;
-  height: 4.5625rem;
-  padding: 1rem 3rem;
+  /* height: 4.5625rem; */
+  height: 65px;
+  /* padding: 1rem 3rem; */
+  padding: 15px 45px;
   justify-content: center;
   align-items: center;
-  gap: 2rem;
-  border-radius: 8rem;
+  /* gap: 2rem; */
+  gap: 30px;
+  /* border-radius: 8rem; */
+  border-radius: 120px;
   opacity: 0.9;
   background: rgba(66, 128, 179, 0.5);
   margin-top: 106px;
