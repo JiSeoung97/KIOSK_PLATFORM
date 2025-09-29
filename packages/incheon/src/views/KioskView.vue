@@ -7,29 +7,29 @@ import { useRoute } from 'vue-router'
 // {{route.params.kioskNm}}
 const route = useRoute()
 let kiosk = ref(Number(route.params.kioskNum) || 1)
-onMounted(() => {
-  // 화면 크기에 맞게 자동 스케일 조정
-  const adjustToKiosk = () => {
-    const main = document.querySelector('main')
-    const targetWidth = 2160
-    const targetHeight = 2920
-    const screenWidth = window.innerWidth
-    const screenHeight = window.innerHeight
+// onMounted(() => {
+//   // 화면 크기에 맞게 자동 스케일 조정
+//   const adjustToKiosk = () => {
+//     const main = document.querySelector('main')
+//     const targetWidth = 2160
+//     const targetHeight = 2920
+//     const screenWidth = window.innerWidth
+//     const screenHeight = window.innerHeight
 
-    // 화면 비율에 맞게 스케일 계산
-    const scaleX = screenWidth / targetWidth
-    const scaleY = screenHeight / targetHeight
-    const scale = Math.min(scaleX, scaleY)
+//     // 화면 비율에 맞게 스케일 계산
+//     const scaleX = screenWidth / targetWidth
+//     const scaleY = screenHeight / targetHeight
+//     const scale = Math.min(scaleX, scaleY)
 
-    if (main) {
-      main.style.transform = `scale(${scale})`
-      console.log(`키오스크 스케일 적용: ${scale}`)
-    }
-  }
+//     if (main) {
+//       main.style.transform = `scale(${scale})`
+//       console.log(`키오스크 스케일 적용: ${scale}`)
+//     }
+//   }
 
-  adjustToKiosk()
-  window.addEventListener('resize', adjustToKiosk)
-})
+//   adjustToKiosk()
+//   window.addEventListener('resize', adjustToKiosk)
+// })
 </script>
 
 <template>
@@ -105,15 +105,17 @@ onMounted(() => {
 main {
   /* width: 144rem;
   height: 194rem; */
-  width: 2150px;
-  height: 2920px;
+  /* width: 2160px;
+  height: 2920px; */
+  width: 100vw;
+  height: 100vh;
   background-image: url('/images/backgroundImg.svg');
   background-size: cover;
   background-position: center;
-  /* display: flex;
-  flex-direction: column; */
+  display: flex;
+  flex-direction: column;
   /* 뷰포트 크기에 맞게 스케일 조정 */
-  transform-origin: top left;
+  /* transform-origin: top left; */
   font-size: 15px;
 }
 
@@ -151,8 +153,9 @@ video {
 #contents {
   width: 100%;
   /* height: 100vh; */
-  height: calc(2920px - 260px);
-  flex: 1;
+  /* height: calc(2920px - 260px); */
+  /* flex: 1; */
+  flex-grow: 1;
   display: flex;
   flex-direction: row;
   position: relative;
@@ -165,7 +168,8 @@ video {
 }
 #gifImg {
   padding: 0;
-  width: 1080px;
+  /* width: 1080px; */
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -183,14 +187,15 @@ video {
 .content {
   flex-direction: column;
   /* width: 72rem; */
-  width: 1080px;
+  /* width: 1080px; */
   /* height: 2670px; */
+  flex: 1;
   display: flex;
   /* padding: 0.51925rem 5.76344rem 9.03731rem 5.60769rem; */
   padding: 8px 86px 135px 84px;
   position: relative;
-  /* flex-direction: column;
-  align-items: center; */
+  flex-direction: column;
+  /* align-items: center; */
 }
 .box {
   display: inline-flex;
