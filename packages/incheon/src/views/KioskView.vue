@@ -137,7 +137,7 @@ onUnmounted(() => {
 main {
   width: 2160px;
   height: 2920px;
-  background-image: url('/images/backgroundImg.svg');
+  background-image: url('/images/backgroundImg.png');
   background-size: cover;
   background-position: center;
   display: flex;
