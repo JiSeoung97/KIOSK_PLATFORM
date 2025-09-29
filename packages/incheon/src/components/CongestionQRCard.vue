@@ -1,14 +1,16 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 
 let selecLang = ref('ko')
-// const props = defineProps({
-//   kiosk: {
-//     type: Number,
-//     default: 2,
-//   },
-// })
-// let QRImg = ref(`../../public/images/QRCards/${props.kiosk}_${selecLang.value}`)
+const props = defineProps({
+  kiosk: {
+    type: Number,
+    default: 2,
+  },
+})
+let QRImg = computed(() => {
+  return `/images/QRCards/${props.kiosk}_${selecLang.value}.svg`
+})
 const selectLanguage = (lang) => {
   selecLang.value = lang
 }
@@ -64,7 +66,7 @@ const selectLanguage = (lang) => {
       </div>
     </div>
     <!-- <img id="congestionQRImg" :src="QRImg" alt="no img" /> -->
-    <img id="congestionQRImg" src="/images/QRCards/2_ko.svg" alt="no img" />
+    <img id="congestionQRImg" :src="QRImg" alt="no img" />
   </div>
 </template>
 <style scoped>

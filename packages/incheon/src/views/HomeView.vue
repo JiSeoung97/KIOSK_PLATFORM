@@ -2,7 +2,11 @@
 // 스크립트 로직
 import CongestionQRCard from '@/components/CongestionQRCard.vue'
 import WeatherCard from '@/components/WeatherCard.vue'
+import { ref } from 'vue'
+import { useRoute } from 'vue-router'
 // {{route.params.kioskNm}}
+const route = useRoute()
+let kiosk = ref(Number(route.params.kioskNm))
 </script>
 
 <template>
@@ -10,7 +14,6 @@ import WeatherCard from '@/components/WeatherCard.vue'
     <header>
       <div class="time box">
         <svg
-          class="time icon"
           xmlns="http://www.w3.org/2000/svg"
           width="62"
           height="62"
@@ -24,8 +27,22 @@ import WeatherCard from '@/components/WeatherCard.vue'
         </svg>
         <span>9. 23 PM 3: 36</span>
       </div>
-      <span class="loca box"
-        ><img class="time icon" src="/images/headers/location.svg" /> Korea</span
+      <span class="loca box">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="40"
+          height="52"
+          viewBox="0 0 40 52"
+          fill="none"
+        >
+          <path
+            fill-rule="evenodd"
+            clip-rule="evenodd"
+            d="M19.8396 14.8537C17.1684 14.8537 15.0033 17.0188 15.0033 19.69C15.0033 22.3613 17.1684 24.5263 19.8396 24.5263C22.5109 24.5263 24.6759 22.3613 24.6759 19.69C24.6759 17.0188 22.5109 14.8537 19.8396 14.8537ZM19.8396 27.7506C15.3886 27.7506 11.7791 24.1427 11.7791 19.69C11.7791 15.2374 15.3886 11.6295 19.8396 11.6295C24.2906 11.6295 27.9001 15.2374 27.9001 19.69C27.9001 24.1427 24.2906 27.7506 19.8396 27.7506ZM19.8396 0.344818C9.15621 0.344818 0.494385 9.00664 0.494385 19.69C0.494385 27.7796 16.6235 51.9498 19.8396 51.9321C23.0058 51.9498 39.1848 27.6699 39.1848 19.69C39.1848 9.00664 30.523 0.344818 19.8396 0.344818Z"
+            fill="white"
+          />
+        </svg>
+        Korea</span
       >
     </header>
     <div id="contents">
@@ -38,27 +55,28 @@ import WeatherCard from '@/components/WeatherCard.vue'
           muted
           loop
           playsinline
-        >
-          동영상을 재생할 수 없습니다.
-        </video>
+        ></video>
       </div>
       <div class="content">
         <div id="weathers">
           <weather-card></weather-card>
           <weather-card></weather-card>
         </div>
-        <congestion-q-r-card></congestion-q-r-card>
+        <congestion-q-r-card :kiosk="kiosk"></congestion-q-r-card>
         <div id="ino-box">
-          <img id="ino" src="/images/INO_Airport_ICO.svg" />
+          <img id="ino" src="/images/ino_logo.svg" />
+          <img src="/images/icn_logo.svg" />
         </div>
       </div>
     </div>
   </main>
 </template>
 
-<style>
-html {
-  background-image: url('/images/backgroundImg.jpg');
+<style scoped>
+main {
+  width: 144rem;
+  height: 194rem;
+  background-image: url('../../public/images/backgroundImg.jpg');
 }
 header {
   display: flex;
@@ -90,11 +108,12 @@ video {
 #ino {
   display: inline-flex;
   align-items: center;
-  gap: 59.815px;
 }
 #ino-box {
+  display: flex;
   margin-left: auto;
   margin-top: auto;
+  gap: 59.815px;
 }
 .content {
   flex-direction: column;

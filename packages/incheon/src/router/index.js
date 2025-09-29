@@ -9,6 +9,11 @@ const router = createRouter({
       name: 'home',
       component: HomeView,
     },
+    {
+      path: '/:kioskNm',
+      name: 'kioskNm',
+      component: HomeView,
+    },
   ],
 })
 
