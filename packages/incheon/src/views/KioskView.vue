@@ -76,7 +76,7 @@ let kiosk = ref(Number(route.params.kioskNum) || 1)
 main {
   width: 144rem;
   height: 194rem;
-  background-image: url('/images/backgroundImg.jpg');
+  background-image: url('/images/backgroundImg.svg');
   background-size: cover;
   background-position: center;
   display: flex;
