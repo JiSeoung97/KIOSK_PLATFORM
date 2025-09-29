@@ -108,8 +108,8 @@ onUnmounted(() => {
         </div>
         <div class="content-column">
           <div id="weathers">
-            <weather-card></weather-card>
-            <weather-card></weather-card>
+            <weather-card period="morning"></weather-card>
+            <weather-card period="afternoon"></weather-card>
           </div>
           <congestion-q-r-card :kiosk="kiosk"></congestion-q-r-card>
           <div id="ino-box">
