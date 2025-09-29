@@ -6,8 +6,28 @@ import { useRoute } from 'vue-router'
 
 const route = useRoute()
 const kiosk = ref(Number(route.params.kioskNum) || 1)
+const currentTime = ref('')
 
+// --- Real-time Clock Logic ---
+const updateTime = () => {
+  const now = new Date()
+  const month = now.getMonth() + 1
+  const day = now.getDate()
+  let hours = now.getHours()
+  const minutes = now.getMinutes().toString().padStart(2, '0')
+  const seconds = now.getSeconds().toString().padStart(2, '0') // For testing
+  const ampm = hours >= 12 ? 'PM' : 'AM'
+  hours = hours % 12
+  hours = hours ? hours : 12 // the hour '0' should be '12'
+  // currentTime.value = `${month}. ${day} ${ampm} ${hours}:${minutes}`;
+  currentTime.value = `${month}. ${day} ${ampm} ${hours}:${minutes}:${seconds}` // Show seconds for easy testing
+}
+
+let clockInterval = null
+
+// --- Lifecycle Hooks ---
 onMounted(() => {
+  // Layout Scaling Logic
   const mainElement = document.querySelector('main')
   if (!mainElement) return
 
@@ -27,9 +47,15 @@ onMounted(() => {
   adjustLayout()
   window.addEventListener('resize', adjustLayout)
 
-  onUnmounted(() => {
-    window.removeEventListener('resize', adjustLayout)
-  })
+  // Clock Logic
+  updateTime()
+  clockInterval = setInterval(updateTime, 1000) // 1000ms = 1 second for testing
+})
+
+onUnmounted(() => {
+  // Cleanup logic must be at the top level of setup
+  window.removeEventListener('resize', () => {})
+  clearInterval(clockInterval)
 })
 </script>
 
@@ -50,7 +76,7 @@ onMounted(() => {
               fill="white"
             />
           </svg>
-          <span>9. 23 PM 3: 36</span>
+          <span>{{ currentTime }}</span>
         </div>
         <span class="loca box">
           <svg
@@ -72,14 +98,13 @@ onMounted(() => {
       </header>
       <div id="contents">
         <div class="content-column">
-          <!-- <video
+          <video
             src="/video/invisibleEx.webm"
             autoplay
             muted
             loop
             playsinline
-          ></video> -->
-          <img src="/video/sequence.gif" />
+          ></video>
         </div>
         <div class="content-column">
           <div id="weathers">
