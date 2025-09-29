@@ -7,6 +7,29 @@ import { useRoute } from 'vue-router'
 // {{route.params.kioskNm}}
 const route = useRoute()
 let kiosk = ref(Number(route.params.kioskNum) || 1)
+onMounted(() => {
+  // 화면 크기에 맞게 자동 스케일 조정
+  const adjustToKiosk = () => {
+    const main = document.querySelector('main')
+    const targetWidth = 2160
+    const targetHeight = 2920
+    const screenWidth = window.innerWidth
+    const screenHeight = window.innerHeight
+
+    // 화면 비율에 맞게 스케일 계산
+    const scaleX = screenWidth / targetWidth
+    const scaleY = screenHeight / targetHeight
+    const scale = Math.min(scaleX, scaleY)
+
+    if (main) {
+      main.style.transform = `scale(${scale})`
+      console.log(`키오스크 스케일 적용: ${scale}`)
+    }
+  }
+
+  adjustToKiosk()
+  window.addEventListener('resize', adjustToKiosk)
+})
 </script>
 
 <template>
@@ -73,15 +96,32 @@ let kiosk = ref(Number(route.params.kioskNum) || 1)
 </template>
 
 <style scoped>
+:root {
+  --kiosk-width: 2160px;
+  --kiosk-height: 2920px;
+}
+
 main {
-  width: 144rem;
-  height: 194rem;
+  /* width: 144rem;
+  height: 194rem; */
+  width: 2150px;
+  height: 2920px;
   background-image: url('/images/backgroundImg.svg');
   background-size: cover;
   background-position: center;
-  display: flex;
-  flex-direction: column;
+  /* display: flex;
+  flex-direction: column; */
+  /* 뷰포트 크기에 맞게 스케일 조정 */
+  transform-origin: top left;
 }
+
+/* 또는 뷰포트 단위 사용 */
+/* @media (aspect-ratio: 2160/2920) {
+  main {
+    width: 100vw;
+    height: 100vh;
+  }
+} */
 
 /* 터치 스크롤 부드럽게 */
 body.kiosk-view {
