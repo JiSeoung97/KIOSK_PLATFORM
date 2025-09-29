@@ -25,13 +25,13 @@ import WeatherCard from '@/components/WeatherCard.vue'
         <span>9. 23 PM 3: 36</span>
       </div>
       <span class="loca box"
-        ><img class="time icon" src="../../public/images/headers/location.svg" /> Korea</span
+        ><img class="time icon" src="/images/headers/location.svg" /> Korea</span
       >
     </header>
     <div id="contents">
       <div id="gifImg" class="content">
         <video
-          src="../../public/video/invisibleEx.webm"
+          src="/video/invisibleEx.webm"
           width="100%"
           height="100%"
           autoplay
@@ -49,7 +49,7 @@ import WeatherCard from '@/components/WeatherCard.vue'
         </div>
         <congestion-q-r-card></congestion-q-r-card>
         <div id="ino-box">
-          <img id="ino" src="../../public/images/INO_Airport_ICO.svg" />
+          <img id="ino" src="/images/INO_Airport_ICO.svg" />
         </div>
       </div>
     </div>
@@ -58,7 +58,7 @@ import WeatherCard from '@/components/WeatherCard.vue'
 
 <style>
 html {
-  background-image: url('../../public/images/backgroundImg.jpg');
+  background-image: url('/images/backgroundImg.jpg');
 }
 header {
   display: flex;
