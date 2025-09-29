@@ -64,7 +64,7 @@ const selectLanguage = (lang) => {
       </div>
     </div>
     <!-- <img id="congestionQRImg" :src="QRImg" alt="no img" /> -->
-    <img id="congestionQRImg" src="../../public/images/QRCards/2_ko.svg" alt="no img" />
+    <img id="congestionQRImg" src="/images/QRCards/2_ko.svg" alt="no img" />
   </div>
 </template>
 <style scoped>

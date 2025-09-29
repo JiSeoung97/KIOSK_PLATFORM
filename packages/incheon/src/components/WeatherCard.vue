@@ -16,7 +16,7 @@ let weather = ref({
     <div id="weather">
       <div id="weatherContents">
         <div>
-          <img class="weather icon" src="../../public/images/weathers/cloudy.svg" alt="" />
+          <img class="weather icon" src="/images/weathers/cloudy.svg" alt="" />
         </div>
         <div>
           {{ weather.koWeather }}<br />
