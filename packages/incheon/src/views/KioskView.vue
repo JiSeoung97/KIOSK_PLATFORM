@@ -8,7 +8,7 @@ const route = useRoute()
 const kiosk = ref(Number(route.params.kioskNum) || 1)
 const currentTime = ref('')
 
-// --- Real-time Clock Logic ---
+// --- 시간 로직 ---
 const updateTime = () => {
   const now = new Date()
   const month = now.getMonth() + 1
@@ -25,7 +25,7 @@ const updateTime = () => {
 
 let clockInterval = null
 
-// --- Lifecycle Hooks ---
+// --- 라이프사이클 훅 ---
 onMounted(() => {
   // Layout Scaling Logic
   const mainElement = document.querySelector('main')
