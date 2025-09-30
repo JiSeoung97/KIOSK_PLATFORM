@@ -1,0 +1,244 @@
+/**
+ * CSS Reset + Kiosk Optimization
+ * 
+ * 브라우저 기본 스타일을 초기화하고
+ * 키오스크 터치 인터페이스에 최적화합니다.
+ * 
+ */
+
+/* ========================================
+   1. Box Model Reset
+   ======================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ========================================
+      2. HTML & Body
+      ======================================== */
+
+html {
+  /* 기본 폰트 크기 (1rem = 16px) */
+  font-size: 16px;
+
+  /* 부드러운 스크롤 */
+  scroll-behavior: smooth;
+
+  /* iOS 텍스트 크기 자동 조정 방지 */
+  -webkit-text-size-adjust: 100%;
+
+  /* 키오스크: 스크롤 방지 */
+  overflow: hidden;
+  height: 100%;
+}
+
+body {
+  /* 기본 폰트 설정 */
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu",
+    "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+
+  /* 폰트 렌더링 최적화 */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  /* 기본 색상 */
+  color: #000000;
+  background-color: #ffffff;
+
+  /* 키오스크: 스크롤 방지 */
+  overflow: hidden;
+  height: 100%;
+
+  /* 키오스크: 텍스트 선택 방지 */
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+}
+
+/* ========================================
+      3. Typography Reset
+      ======================================== */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+}
+
+p {
+  margin: 0;
+}
+
+/* ========================================
+      4. List Reset
+      ======================================== */
+
+ul,
+ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* ========================================
+      5. Link Reset
+      ======================================== */
+
+a {
+  color: inherit;
+  text-decoration: none;
+
+  /* 키오스크: 터치 하이라이트 제거 */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ========================================
+      6. Button & Input Reset
+      ======================================== */
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  outline: none;
+  margin: 0;
+  padding: 0;
+
+  /* 키오스크: 터치 하이라이트 제거 */
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  cursor: pointer;
+
+  /* 키오스크: 버튼 터치 최적화 */
+  touch-action: manipulation;
+}
+
+/* iOS에서 input/button 스타일 초기화 */
+input,
+button,
+textarea,
+select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  border-radius: 0;
+}
+
+/* ========================================
+      7. Image & Media Reset
+      ======================================== */
+
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+
+  /* 이미지 드래그 방지 (키오스크) */
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+/* ========================================
+      8. Table Reset
+      ======================================== */
+
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+/* ========================================
+      9. Kiosk Touch Optimization
+      ======================================== */
+
+/* 모든 터치 가능한 요소 */
+[role="button"],
+button,
+a {
+  /* 터치 피드백 최적화 */
+  -webkit-tap-highlight-color: transparent;
+
+  /* 빠른 터치 반응 */
+  touch-action: manipulation;
+
+  /* 더블탭 줌 방지 */
+  user-select: none;
+}
+
+/* 텍스트 입력 요소는 선택 가능하게 */
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+textarea {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* ========================================
+      10. Accessibility
+      ======================================== */
+
+/* 포커스 아웃라인 제거 (접근성 고려하여 사용 주의!) */
+*:focus {
+  outline: none;
+}
+
+/* 키보드 네비게이션 사용자를 위한 포커스 표시 */
+*:focus-visible {
+  outline: 2px solid #0054a6;
+  outline-offset: 2px;
+}
+
+/* 스크린 리더 전용 텍스트 */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* ========================================
+      11. Animation & Motion
+      ======================================== */
+
+/* 사용자가 애니메이션을 원하지 않는 경우 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
