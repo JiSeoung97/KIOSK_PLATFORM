@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, onUnmounted, computed } from 'vue'
 
 const props = defineProps({
   period: {
@@ -8,7 +8,6 @@ const props = defineProps({
   },
 })
 
-// API로부터 받은 데이터를 저장할 반응형 상태
 const isLoading = ref(true)
 const error = ref(null)
 const weatherData = ref(null)
@@ -33,60 +32,81 @@ const weatherCodeMap = {
   95: { ko: '뇌우', en: 'Thunderstorm' },
 }
 
-// 날씨 코드에 따라 아이콘과 설명을 반환하는 계산된 속성
-const weatherInfo = computed(() => {
-  if (!weatherData.value) {
-    return {
-      ko: '로딩 중...',
-      en: 'Loading...',
-      icon: '/images/weathers/cloudy.svg', // 기본 아이콘
-    }
-  }
-  const code = weatherData.value.weather_code
-  const info = weatherCodeMap[code] || { ko: '알 수 없음', en: 'Unknown' }
-
-  let icon = '/images/weathers/cloudy.svg' // 기본값: 흐림
-
-  if (code === 0) {
-    icon = '/images/weathers/clear.svg' // 맑음
-  } else if (code >= 1 && code <= 2) {
-    icon = '/images/weathers/mostly_cloudy.png' // 구름많음
-  } else if (code === 3) {
-    icon = '/images/weathers/cloudy.svg' // 흐림
-  } else if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) {
-    icon = '/images/weathers/cloudy_rain.svg' // 비
-  }
-
-  return { ...info, icon }
-})
-
-// Prop에 따라 오전/오후 텍스트를 결정
-const periodInfo = computed(() => {
-  if (props.period === 'morning') {
-    return { ko: '오전', en: 'Morning' }
-  }
-  return { ko: '오후', en: 'Afternoon' }
-})
-
-onMounted(async () => {
+const fetchWeather = async () => {
+  isLoading.value = true
+  error.value = null
   try {
-    // 인천국제공항 위도/경도
     const lat = 37.46
     const lon = 126.44
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,weather_code`
-
     const response = await fetch(url)
     if (!response.ok) {
       throw new Error('날씨 데이터를 가져오는 데 실패했습니다.')
     }
-    const data = await response.json()
-    weatherData.value = data.current
+    weatherData.value = (await response.json()).current
   } catch (e) {
     error.value = e.message
     console.error(e)
   } finally {
     isLoading.value = false
   }
+}
+
+let weatherCheckInterval = null
+
+// --- 라이프사이클훅 ---
+onMounted(() => {
+  // 1. 초기로드
+  fetchWeather()
+
+  // 2. 새벽 6시에 한번더 체크함
+  weatherCheckInterval = setInterval(() => {
+    const now = new Date()
+    const hours = now.getHours()
+    const minutes = now.getMinutes()
+
+    if (hours === 6 && minutes === 0) {
+      fetchWeather()
+    }
+  }, 60000) // 매 분 시간체크
+})
+
+onUnmounted(() => {
+  // Clear the interval when the component is destroyed
+  clearInterval(weatherCheckInterval)
+})
+
+// --- Computed Properties ---
+const weatherInfo = computed(() => {
+  if (!weatherData.value) {
+    return {
+      ko: '로딩 중...',
+      en: 'Loading...',
+      icon: '/images/weathers/cloudy.svg',
+    }
+  }
+  const code = weatherData.value.weather_code
+  const info = weatherCodeMap[code] || { ko: '알 수 없음', en: 'Unknown' }
+
+  let icon = '/images/weathers/cloudy.svg'
+  if (code === 0) {
+    icon = '/images/weathers/clear.svg'
+  } else if (code >= 1 && code <= 2) {
+    icon = '/images/weathers/mostly_cloudy.png'
+  } else if (code === 3) {
+    icon = '/images/weathers/cloudy.svg'
+  } else if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) {
+    icon = '/images/weathers/cloudy_rain.svg'
+  }
+
+  return { ...info, icon }
+})
+
+const periodInfo = computed(() => {
+  if (props.period === 'morning') {
+    return { ko: '오전', en: 'Morning' }
+  }
+  return { ko: '오후', en: 'Afternoon' }
 })
 </script>
 
