@@ -388,3 +388,470 @@
   padding-top: var(--spacing-8);
   padding-bottom: var(--spacing-8);
 }
+
+/* ========================================
+   2. Color Utilities
+   ======================================== */
+
+/* ===== Background Colors ===== */
+
+/* Primary Background */
+.bg-primary-50 {
+  background-color: var(--color-primary-50);
+}
+.bg-primary-100 {
+  background-color: var(--color-primary-100);
+}
+.bg-primary-500 {
+  background-color: var(--color-primary-500);
+}
+.bg-primary-900 {
+  background-color: var(--color-primary-900);
+}
+
+/* Gray Background */
+.bg-gray-0 {
+  background-color: var(--color-gray-0);
+}
+.bg-gray-100 {
+  background-color: var(--color-gray-100);
+}
+.bg-gray-300 {
+  background-color: var(--color-gray-300);
+}
+.bg-gray-500 {
+  background-color: var(--color-gray-500);
+}
+.bg-gray-700 {
+  background-color: var(--color-gray-700);
+}
+.bg-gray-900 {
+  background-color: var(--color-gray-900);
+}
+
+/* Semantic Background */
+.bg-success {
+  background-color: var(--color-success);
+}
+.bg-error {
+  background-color: var(--color-error);
+}
+.bg-warning {
+  background-color: var(--color-warning);
+}
+
+/* Transparent Background */
+.bg-transparent {
+  background-color: transparent;
+}
+
+/* ===== Text Colors ===== */
+
+/* Primary Text */
+.text-primary-50 {
+  color: var(--color-primary-50);
+}
+.text-primary-100 {
+  color: var(--color-primary-100);
+}
+.text-primary-500 {
+  color: var(--color-primary-500);
+}
+.text-primary-900 {
+  color: var(--color-primary-900);
+}
+
+/* Gray Text */
+.text-gray-0 {
+  color: var(--color-gray-0);
+}
+.text-gray-100 {
+  color: var(--color-gray-100);
+}
+.text-gray-300 {
+  color: var(--color-gray-300);
+}
+.text-gray-500 {
+  color: var(--color-gray-500);
+}
+.text-gray-700 {
+  color: var(--color-gray-700);
+}
+.text-gray-900 {
+  color: var(--color-gray-900);
+}
+
+/* Semantic Text */
+.text-success {
+  color: var(--color-success);
+}
+.text-error {
+  color: var(--color-error);
+}
+.text-warning {
+  color: var(--color-warning);
+}
+
+/* White Text (alias for gray-0) */
+.text-white {
+  color: var(--color-gray-0);
+}
+
+/* ===== Border Colors ===== */
+
+/* Primary Border */
+.border-primary-50 {
+  border-color: var(--color-primary-50);
+}
+.border-primary-100 {
+  border-color: var(--color-primary-100);
+}
+.border-primary-500 {
+  border-color: var(--color-primary-500);
+}
+.border-primary-900 {
+  border-color: var(--color-primary-900);
+}
+
+/* Gray Border */
+.border-gray-0 {
+  border-color: var(--color-gray-0);
+}
+.border-gray-100 {
+  border-color: var(--color-gray-100);
+}
+.border-gray-300 {
+  border-color: var(--color-gray-300);
+}
+.border-gray-500 {
+  border-color: var(--color-gray-500);
+}
+.border-gray-700 {
+  border-color: var(--color-gray-700);
+}
+.border-gray-900 {
+  border-color: var(--color-gray-900);
+}
+
+/* Semantic Border */
+.border-success {
+  border-color: var(--color-success);
+}
+.border-error {
+  border-color: var(--color-error);
+}
+.border-warning {
+  border-color: var(--color-warning);
+}
+
+/* Transparent Border */
+.border-transparent {
+  border-color: transparent;
+}
+
+/* ========================================
+   3. Typography Utilities
+   ======================================== */
+
+/* ===== Font Size ===== */
+.text-sm {
+  font-size: var(--font-size-sm);
+}
+.text-md {
+  font-size: var(--font-size-md);
+}
+.text-lg {
+  font-size: var(--font-size-lg);
+}
+.text-xl {
+  font-size: var(--font-size-xl);
+}
+.text-2xl {
+  font-size: var(--font-size-2xl);
+}
+.text-kiosk {
+  font-size: var(--font-size-kiosk);
+}
+
+/* ===== Font Weight ===== */
+.font-normal {
+  font-weight: 400;
+}
+.font-medium {
+  font-weight: 500;
+}
+.font-semibold {
+  font-weight: 600;
+}
+.font-bold {
+  font-weight: 700;
+}
+
+/* ===== Text Align ===== */
+.text-left {
+  text-align: left;
+}
+.text-center {
+  text-align: center;
+}
+.text-right {
+  text-align: right;
+}
+
+/* ===== Line Height ===== */
+.leading-none {
+  line-height: 1;
+}
+.leading-tight {
+  line-height: 1.25;
+}
+.leading-normal {
+  line-height: 1.5;
+}
+.leading-relaxed {
+  line-height: 1.75;
+}
+
+/* ===== Text Transform ===== */
+.uppercase {
+  text-transform: uppercase;
+}
+.lowercase {
+  text-transform: lowercase;
+}
+.capitalize {
+  text-transform: capitalize;
+}
+.normal-case {
+  text-transform: none;
+}
+
+/* ===== Text Decoration ===== */
+.underline {
+  text-decoration: underline;
+}
+.line-through {
+  text-decoration: line-through;
+}
+.no-underline {
+  text-decoration: none;
+}
+
+/* ===== Text Overflow ===== */
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ===== Word Break ===== */
+.break-normal {
+  word-break: normal;
+  overflow-wrap: normal;
+}
+.break-words {
+  overflow-wrap: break-word;
+}
+.break-all {
+  word-break: break-all;
+}
+
+/* ========================================
+   4. Layout & Flexbox Utilities
+   ======================================== */
+
+/* ===== Display ===== */
+.block {
+  display: block;
+}
+.inline-block {
+  display: inline-block;
+}
+.inline {
+  display: inline;
+}
+.flex {
+  display: flex;
+}
+.inline-flex {
+  display: inline-flex;
+}
+.hidden {
+  display: none;
+}
+
+/* ===== Flex Direction ===== */
+.flex-row {
+  flex-direction: row;
+}
+.flex-row-reverse {
+  flex-direction: row-reverse;
+}
+.flex-col {
+  flex-direction: column;
+}
+.flex-col-reverse {
+  flex-direction: column-reverse;
+}
+
+/* ===== Flex Wrap ===== */
+.flex-wrap {
+  flex-wrap: wrap;
+}
+.flex-wrap-reverse {
+  flex-wrap: wrap-reverse;
+}
+.flex-nowrap {
+  flex-wrap: nowrap;
+}
+
+/* ===== Justify Content ===== */
+.justify-start {
+  justify-content: flex-start;
+}
+.justify-end {
+  justify-content: flex-end;
+}
+.justify-center {
+  justify-content: center;
+}
+.justify-between {
+  justify-content: space-between;
+}
+.justify-around {
+  justify-content: space-around;
+}
+.justify-evenly {
+  justify-content: space-evenly;
+}
+
+/* ===== Align Items ===== */
+.items-start {
+  align-items: flex-start;
+}
+.items-end {
+  align-items: flex-end;
+}
+.items-center {
+  align-items: center;
+}
+.items-baseline {
+  align-items: baseline;
+}
+.items-stretch {
+  align-items: stretch;
+}
+
+/* ===== Align Self ===== */
+.self-auto {
+  align-self: auto;
+}
+.self-start {
+  align-self: flex-start;
+}
+.self-end {
+  align-self: flex-end;
+}
+.self-center {
+  align-self: center;
+}
+.self-stretch {
+  align-self: stretch;
+}
+
+/* ===== Gap ===== */
+.gap-0 {
+  gap: 0;
+}
+.gap-1 {
+  gap: var(--spacing-1);
+}
+.gap-2 {
+  gap: var(--spacing-2);
+}
+.gap-3 {
+  gap: var(--spacing-3);
+}
+.gap-4 {
+  gap: var(--spacing-4);
+}
+.gap-6 {
+  gap: var(--spacing-6);
+}
+.gap-8 {
+  gap: var(--spacing-8);
+}
+
+/* Gap X (horizontal) */
+.gap-x-0 {
+  column-gap: 0;
+}
+.gap-x-1 {
+  column-gap: var(--spacing-1);
+}
+.gap-x-2 {
+  column-gap: var(--spacing-2);
+}
+.gap-x-3 {
+  column-gap: var(--spacing-3);
+}
+.gap-x-4 {
+  column-gap: var(--spacing-4);
+}
+.gap-x-6 {
+  column-gap: var(--spacing-6);
+}
+.gap-x-8 {
+  column-gap: var(--spacing-8);
+}
+
+/* Gap Y (vertical) */
+.gap-y-0 {
+  row-gap: 0;
+}
+.gap-y-1 {
+  row-gap: var(--spacing-1);
+}
+.gap-y-2 {
+  row-gap: var(--spacing-2);
+}
+.gap-y-3 {
+  row-gap: var(--spacing-3);
+}
+.gap-y-4 {
+  row-gap: var(--spacing-4);
+}
+.gap-y-6 {
+  row-gap: var(--spacing-6);
+}
+.gap-y-8 {
+  row-gap: var(--spacing-8);
+}
+
+/* ===== Flex Grow & Shrink ===== */
+.flex-1 {
+  flex: 1 1 0%;
+}
+.flex-auto {
+  flex: 1 1 auto;
+}
+.flex-initial {
+  flex: 0 1 auto;
+}
+.flex-none {
+  flex: none;
+}
+
+.grow {
+  flex-grow: 1;
+}
+.grow-0 {
+  flex-grow: 0;
+}
+
+.shrink {
+  flex-shrink: 1;
+}
+.shrink-0 {
+  flex-shrink: 0;
+}
