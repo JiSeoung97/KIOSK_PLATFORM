@@ -105,7 +105,7 @@ onUnmounted(() => {
             loop
             playsinline
           ></video>  -->
-          <img id="gifImg" src="/video/sequence2.gif" />
+          <img id="gifImg" src="/video/sequence3.gif" />
         </div>
         <div class="content-column">
           <div id="weathers">
