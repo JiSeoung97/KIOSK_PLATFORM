@@ -1,7 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 import KioskView from '@/views/KioskView.vue'
-import TestShared from '@/views/TestShared.vue'
+import TestShared from '@/views/TestView/TestShared.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
