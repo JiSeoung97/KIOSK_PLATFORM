@@ -198,7 +198,7 @@ header {
   margin-left: auto;
   gap: 59.815px;
   margin-right: 73px;
-  margin-bottom: 100px;
+  margin-bottom: 150px;
 }
 
 .box {
