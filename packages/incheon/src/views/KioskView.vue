@@ -1,6 +1,6 @@
 <script setup>
-import CongestionQRCard from '@/components/CongestionQRCard.vue'
-import WeatherCard from '@/components/WeatherCard.vue'
+import CongestionQRCard from '@/components/cards/CongestionQRCard.vue'
+import WeatherCard from '@/components/cards/WeatherCard.vue'
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 
