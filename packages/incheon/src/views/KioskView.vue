@@ -1,6 +1,6 @@
 <script setup>
-import CongestionQRCard from '@/components/CongestionQRCard.vue'
-import WeatherCard from '@/components/WeatherCard.vue'
+import CongestionQRCard from '@/components/cards/CongestionQRCard.vue'
+import WeatherCard from '@/components/cards/WeatherCard.vue'
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 
@@ -105,7 +105,7 @@ onUnmounted(() => {
             loop
             playsinline
           ></video>  -->
-          <img id="gifImg" src="/video/sequence2.gif" />
+          <img id="gifImg" src="/video/sequence3.gif" />
         </div>
         <div class="content-column">
           <div id="weathers">
