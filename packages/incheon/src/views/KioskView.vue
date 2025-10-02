@@ -50,6 +50,16 @@ onMounted(() => {
   // Clock Logic
   updateTime()
   clockInterval = setInterval(updateTime, 1000) // 1000ms = 1 second for testing
+
+  // 비디오 재생 시도
+  const videoElement = document.querySelector('video')
+  if (videoElement) {
+    videoElement.play().catch((error) => {
+      console.error('비디오 자동 재생 실패:', error)
+      // 자동 재생이 정책에 의해 막혔을 때 에러가 발생합니다.
+      // 여기에 재생 실패 시 보여줄 정적 이미지 처리 로직을 넣을 수 있습니다.
+    })
+  }
 })
 
 onUnmounted(() => {
@@ -98,14 +108,15 @@ onUnmounted(() => {
       </header>
       <div id="contents">
         <div class="content-column">
-          <!-- <video
-            src="/video/invisibleEx.webm"
+          <video
+            src="/video/sequence.webm"
             autoplay
             muted
             loop
             playsinline
-          ></video>  -->
-          <img id="gifImg" src="/video/sequence3.gif" />
+            style="background-color: transparent"
+          ></video>
+          <!-- <img id="gifImg" src="/video/sequence.gif" /> -->
         </div>
         <div class="content-column">
           <div id="weathers">
