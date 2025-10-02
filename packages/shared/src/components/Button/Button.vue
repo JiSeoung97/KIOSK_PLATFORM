@@ -52,82 +52,113 @@ const buttonClasses = computed(() => {
 </script>
 
 <style scoped>
+/**
+ * Button Component Styles
+ * 
+ * CSS Variables 기반으로 리팩토링됨
+ * variables.scss의 Design Tokens를 사용합니다.
+ */
+
 .btn {
   /* 기본 스타일 */
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-family:
+  /* font-family:
     "Pretendard",
     -apple-system,
-    sans-serif;
+    sans-serif; */
+
+  /** CSS variables 사용으로 변경 */
+  font-family: var(--font-family-primary);
   font-weight: 600;
+
   border: none;
   outline: none;
+
   cursor: pointer;
-  transition: all 300ms ease;
+
+  /* transition: all 300ms ease; */
+  /* 애니메이션 - CSS Variable 사용 */
+  transition: var(--transition-base);
+
+  /* 텍스트 선택 방지 (키오스크) */
   user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* 사이즈 */
 .btn--sm {
   min-height: 36px;
-  padding: 8px 16px;
-  font-size: 14px;
-  border-radius: 8px;
+  padding: var(--spacing-2) var(--spacing-4);
+  font-size: var(--font-size-sm);
+  border-radius: var(--radius-sm);
 }
 
 .btn--md {
-  min-height: 44px;
-  padding: 12px 24px;
-  font-size: 16px;
-  border-radius: 12px;
+  min-height: var(--touch-min);
+  padding: var(--spacing-3) var(--spacing-6);
+  font-size: var(--font-size-md);
+  border-radius: var(--radius-md);
 }
 
 .btn--lg {
-  min-height: 60px;
-  padding: 16px 32px;
-  font-size: 20px;
-  border-radius: 16px;
+  min-height: var(--touch-target);
+  padding: var(--spacing-4) var(--spacing-8);
+  font-size: var(--font-size-lg);
+  border-radius: var(--radius-lg);
 }
 
 .btn--kiosk {
-  min-height: 80px;
+  min-height: var(--touch-large);
   min-width: 200px;
   padding: 20px 48px;
-  font-size: 28px;
+  font-size: var(--font-size-lg);
   font-weight: 700;
-  border-radius: 20px;
+  border-radius: var(--radius-lg);
 }
 
 /* 색상 */
 .btn--primary {
-  background: #0054a6;
-  color: white;
+  background: var(--color-primary-500);
+  color: var(--color-gray-0);
 }
 
 .btn--primary:hover:not(.btn--disabled) {
-  background: #004080;
+  background: var(--color-primary-700);
+}
+
+.btn--primary:active:not(.btn--disabled) {
+  background: var(--color-primary-900);
 }
 
 .btn--secondary {
-  background: white;
-  color: #0054a6;
-  border: 2px solid #e6f2ff;
+  background: var(--color-gray-0);
+  color: var(--color-primary-500);
+  border: 2px solid var(--color-primary-100);
 }
 
 .btn--secondary:hover:not(.btn--disabled) {
-  background: #f0f7ff;
+  background: var(--color-primary-50);
+  border-color: var(--color-primary-500);
+}
+
+.btn--secondary:active:not(.btn--disabled) {
+  background: var(--color-primary-100);
 }
 
 .btn--ghost {
   background: transparent;
-  color: #0054a6;
+  color: var(--color-primary-500);
 }
 
 .btn--ghost:hover:not(.btn--disabled) {
-  background: rgba(0, 84, 166, 0.05);
+  background: var(--color-primary-50);
+}
+
+.btn--ghost:active:not(.btn--disabled) {
+  background: var(--color-primary-100);
 }
 
 /* 상태 */
