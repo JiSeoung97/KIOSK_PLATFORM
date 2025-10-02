@@ -128,15 +128,16 @@ const selectLanguage = (lang) => {
   display: flex;
   flex-direction: row;
   align-items: center;
-  justify-content: space-between;
+  /* justify-content: space-between; */
+  justify-content: space-around;
 }
-.korean {
+/* .korean {
   display: flex;
   padding: 20px 29px 19px 28.199px;
-}
+} */
 #korean {
   display: flex;
-  width: 250px;
+  /* width: 250px; */
   height: 48px;
 }
 .language > div.select {
@@ -153,7 +154,7 @@ const selectLanguage = (lang) => {
   color: #b3b3b3;
   text-align: center;
   height: 88px;
-  width: 210px;
+  /* width: 210px; */
   font-family: 'Pretendard Variable';
   font-size: 35px;
   font-style: normal;
@@ -162,10 +163,12 @@ const selectLanguage = (lang) => {
   padding: 20px 38px;
   white-space: nowrap;
   align-items: center;
+  justify-content: center; /* 텍스트 중앙 정렬 */
+  flex-shrink: 0; /* 공간이 부족할 때 요소가 찌그러지는 것을 방지 */
 }
 .language > div {
   display: flex;
-  width: 157px;
+  /* width: 157px; */
   height: 48px;
   text-align: center;
   align-items: center;
