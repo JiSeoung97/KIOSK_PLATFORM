@@ -1,19 +1,38 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 
-let selecLang = ref('ko')
+let selectLang = ref('ko')
 const props = defineProps({
   kiosk: {
     type: Number,
     default: 2,
   },
 })
+let resetTimer = null
 let QRImg = computed(() => {
-  return `/images/QRCards/${props.kiosk}_${selecLang.value}.svg`
+  return `/images/QRCards/${props.kiosk}_${selectLang.value}.svg`
 })
 const selectLanguage = (lang) => {
-  selecLang.value = lang
+  selectLang.value = lang
 }
+const resetToKorean = () => {
+  selectLang.value = 'ko'
+}
+const resetInactitivityTimer = () => {
+  clearTimeout(resetTimer)
+  resetTimer = setTimeout(resetToKorean, 60000) // 60초 후 한국어로 언어 변경
+}
+onMounted(() => {
+  // 전체 화면에서 터치 or 클릭 이벤트 감지
+  window.addEventListener('touchstart', resetInactitivityTimer)
+  window.addEventListener('click', resetInactitivityTimer)
+  resetInactitivityTimer() // 초기 타이머 시작
+})
+onUnmounted(() => {
+  clearTimeout(resetTimer)
+  window.removeEventListener('touchstart', resetInactivityTimer)
+  window.removeEventListener('click', resetInactivityTimer)
+})
 </script>
 <template>
   <div class="congestion contents">
@@ -29,7 +48,7 @@ const selectLanguage = (lang) => {
     </div>
     <div id="QRMenu">
       <div class="korean language" @click="selectLanguage('ko')">
-        <div id="korean" :class="{ select: selecLang === 'ko' }">한국어 · Global</div>
+        <div id="korean" :class="{ select: selectLang === 'ko' }">한국어 · Global</div>
       </div>
       <div class="language-divider">
         <svg
@@ -45,10 +64,10 @@ const selectLanguage = (lang) => {
       <div
         id="chinese"
         class="language"
-        :class="{ select: selecLang === 'zh' }"
+        :class="{ select: selectLang === 'zh' }"
         @click="selectLanguage('zh')"
       >
-        <div :class="{ select: selecLang === 'zh' }">简体中文</div>
+        <div :class="{ select: selectLang === 'zh' }">简体中文</div>
       </div>
       <div class="language-divider">
         <svg
@@ -62,7 +81,7 @@ const selectLanguage = (lang) => {
         </svg>
       </div>
       <div id="japan" class="language" @click="selectLanguage('ja')">
-        <div :class="{ select: selecLang === 'ja' }">日本語</div>
+        <div :class="{ select: selectLang === 'ja' }">日本語</div>
       </div>
     </div>
     <!-- <img id="congestionQRImg" :src="QRImg" alt="no img" /> -->
