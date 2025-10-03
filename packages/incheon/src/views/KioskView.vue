@@ -190,7 +190,7 @@ header {
 }
 
 .content-column video {
-  height: 100%;
+  width: 100%;
   object-fit: contain;
   transform: translateZ(0);
   will-change: transform;
@@ -201,7 +201,7 @@ header {
   flex-direction: row;
   width: 882px;
   justify-content: space-between;
-  margin-bottom: 54px;
+  margin-bottom: 4.75rem;
 }
 
 #ino-box {
