@@ -22,7 +22,11 @@ const weatherCodeMap = {
   45: { ko: '안개', en: 'Fog' },
   48: { ko: '서리', en: 'Depositing rime fog' },
   51: { ko: '이슬비', en: 'Drizzle: Light' },
+  53: { ko: '보통 이슬비', en: 'Drizzle: Moderate' },
+  55: { ko: '짙은 이슬비', en: 'Drizzle: Dense' },
   61: { ko: '비', en: 'Rain: Slight' },
+  63: { ko: '보통 비', en: 'Rain: Moderate' },
+  65: { ko: '강한 비', en: 'Rain: Heavy' },
   80: { ko: '소나기', en: 'Rain showers: Slight' },
   95: { ko: '뇌우', en: 'Thunderstorm' },
 }
