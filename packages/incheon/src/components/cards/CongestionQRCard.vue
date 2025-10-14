@@ -34,14 +34,7 @@ const qrImagePath = computed(() => `/images/QRCards/qr${props.kiosk}.svg`)
 
     <!-- 하단 가이드 영상 섹션 -->
     <div class="guide-video-section">
-      <video
-        :src="guideVideo"
-        autoplay
-        loop
-        muted
-        playsinline
-        class="guide-video"
-      ></video>
+      <video :src="guideVideo" autoplay loop muted playsinline class="guide-video"></video>
     </div>
   </div>
 </template>
@@ -149,7 +142,8 @@ const qrImagePath = computed(() => `/images/QRCards/qr${props.kiosk}.svg`)
 }
 
 .guide-video {
-  width: 100%;
+  /* width: 100%; */
+  width: 50%;
   height: auto;
   display: block;
 }
