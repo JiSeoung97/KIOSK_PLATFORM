@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue'
+import guideVideo from '@/assets/video/kiosk_bottom_guide.mp4'
 
 const props = defineProps({
   kiosk: {
@@ -34,7 +35,7 @@ const qrImagePath = computed(() => `/images/QRCards/qr${props.kiosk}.svg`)
     <!-- 하단 가이드 영상 섹션 -->
     <div class="guide-video-section">
       <video
-        src="/video/kiosk_bottom_guide.mp4"
+        :src="guideVideo"
         autoplay
         loop
         muted
