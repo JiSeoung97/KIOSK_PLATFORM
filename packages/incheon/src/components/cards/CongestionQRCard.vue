@@ -142,8 +142,7 @@ const qrImagePath = computed(() => `/images/QRCards/qr${props.kiosk}.svg`)
 }
 
 .guide-video {
-  /* width: 100%; */
-  width: 50%;
+  width: 100%;
   height: auto;
   display: block;
 }
