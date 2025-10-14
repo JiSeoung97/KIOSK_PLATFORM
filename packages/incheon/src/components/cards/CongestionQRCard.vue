@@ -1,21 +1,21 @@
 <script setup>
 import { computed } from 'vue'
-// import guideVideo from '@/assets/video/kiosk_bottom_guide.mp4' // 영상 임포트 임시 주석 처리
-import testImage from '@/assets/images/temperature-icon.svg' // 테스트용 이미지 임포트
+import guideVideo from '@/assets/video/kiosk_bottom_guide.mp4'
 
 const props = defineProps({
   kiosk: {
     type: Number,
-    default: 1,
+    default: 1, // 기본값으로 1번 키오스크 설정
   },
 })
 
+// kiosk prop에 따라 동적으로 QR 이미지 경로 계산
 const qrImagePath = computed(() => `/images/QRCards/qr${props.kiosk}.svg`)
 </script>
 
 <template>
   <div class="congestion-qr-card">
-    <!-- ... 상단은 동일 ... -->
+    <!-- 상단 타이틀 -->
     <div class="card-header">
       <div class="header-left">
         <span>출국장<br />혼잡도</span>
@@ -27,26 +27,21 @@ const qrImagePath = computed(() => `/images/QRCards/qr${props.kiosk}.svg`)
       </div>
     </div>
 
+    <!-- QR 코드 섹션 -->
     <div class="qr-section">
       <img :src="qrImagePath" alt="QR Code" class="qr-image" />
     </div>
 
-    <!-- 하단 가이드 영상 섹션 대신 테스트 이미지 표시 -->
+    <!-- 하단 가이드 영상 섹션 -->
     <div class="guide-video-section">
-      <img
-        :src="testImage"
-        alt="Test Image"
-        style="width: 200px; height: 200px; background: white"
-      />
-      <p style="color: black; text-align: center">테스트 이미지가 보이나요?</p>
-      <!-- <video
+      <video
         :src="guideVideo"
         autoplay
         loop
         muted
         playsinline
         class="guide-video"
-      ></video> -->
+      ></video>
     </div>
   </div>
 </template>
