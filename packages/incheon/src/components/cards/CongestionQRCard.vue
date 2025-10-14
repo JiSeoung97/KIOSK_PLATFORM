@@ -31,14 +31,7 @@ const qrImagePath = computed(() => `/images/QRCards/qr${props.kiosk}.svg`)
     </div>
 
     <div class="guide-video-section">
-      <video
-        :src="guideVideo"
-        autoplay
-        loop
-        muted
-        playsinline
-        class="guide-video"
-      ></video>
+      <video :src="guideVideo" autoplay loop muted playsinline class="guide-video"></video>
     </div>
   </div>
 </template>
@@ -48,9 +41,10 @@ const qrImagePath = computed(() => `/images/QRCards/qr${props.kiosk}.svg`)
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 882px;
+  width: 970px;
   height: 100%;
-  padding: 48px 24px 32px;
+  margin-right: 73px;
+  padding: 48px;
   border-radius: 64px;
   background: #ffffff;
   box-shadow: 0 0 32px 0 rgba(0, 0, 0, 0.1);
@@ -110,8 +104,8 @@ const qrImagePath = computed(() => `/images/QRCards/qr${props.kiosk}.svg`)
 }
 
 .qr-image {
-  width: 97%;
-  height: 97%;
+  margin-top: 48px;
+  width: 100%;
   object-fit: contain;
 }
 
@@ -121,7 +115,7 @@ const qrImagePath = computed(() => `/images/QRCards/qr${props.kiosk}.svg`)
   width: 100%;
   height: 0;
   /* 정확한 비율 적용 (2040 / 1704 * 100) */
-  padding-top: 119.72%; 
+  padding-top: 119.72%;
   background-color: #000;
   border-radius: 32px;
   overflow: hidden;
