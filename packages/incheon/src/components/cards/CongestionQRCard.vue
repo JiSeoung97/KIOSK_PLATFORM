@@ -139,11 +139,13 @@ const qrImagePath = computed(() => `/images/QRCards/qr${props.kiosk}.svg`)
   border-radius: 32px;
   overflow: hidden;
   margin-top: 16px;
+  transform: translateZ(0); /* 하드웨어 가속 유도 */
 }
 
 .guide-video {
   width: 100%;
   height: auto;
   display: block;
+  will-change: transform; /* 렌더링 최적화 암시 */
 }
 </style>
