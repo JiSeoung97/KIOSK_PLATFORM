@@ -1,21 +1,20 @@
 <script setup>
 import { computed } from 'vue'
-import guideVideo from '@/assets/video/kiosk_bottom_guide.mp4'
+// .mp4 대신 .webm 파일을 import 합니다.
+import guideVideo from '@/assets/video/kiosk_bottom_guide.webm'
 
 const props = defineProps({
   kiosk: {
     type: Number,
-    default: 1, // 기본값으로 1번 키오스크 설정
+    default: 1,
   },
 })
 
-// kiosk prop에 따라 동적으로 QR 이미지 경로 계산
 const qrImagePath = computed(() => `/images/QRCards/qr${props.kiosk}.svg`)
 </script>
 
 <template>
   <div class="congestion-qr-card">
-    <!-- 상단 타이틀 -->
     <div class="card-header">
       <div class="header-left">
         <span>출국장<br />혼잡도</span>
@@ -27,14 +26,19 @@ const qrImagePath = computed(() => `/images/QRCards/qr${props.kiosk}.svg`)
       </div>
     </div>
 
-    <!-- QR 코드 섹션 -->
     <div class="qr-section">
       <img :src="qrImagePath" alt="QR Code" class="qr-image" />
     </div>
 
-    <!-- 하단 가이드 영상 섹션 -->
     <div class="guide-video-section">
-      <video :src="guideVideo" autoplay loop muted playsinline class="guide-video"></video>
+      <video
+        :src="guideVideo"
+        autoplay
+        loop
+        muted
+        playsinline
+        class="guide-video"
+      ></video>
     </div>
   </div>
 </template>
@@ -81,7 +85,6 @@ const qrImagePath = computed(() => `/images/QRCards/qr${props.kiosk}.svg`)
   white-space: nowrap;
 }
 
-/* 오른쪽: 다국어 */
 .header-right {
   display: flex;
   flex-direction: column;
@@ -98,21 +101,6 @@ const qrImagePath = computed(() => `/images/QRCards/qr${props.kiosk}.svg`)
   line-height: 1.2;
 }
 
-.card-header span {
-  color: #fff;
-  font-size: 52px;
-  font-weight: 700;
-  line-height: 1.3;
-}
-
-.card-header p {
-  color: #fff;
-  font-size: 30px;
-  font-weight: 600;
-  margin: 0;
-  opacity: 0.9;
-}
-
 .qr-section {
   flex-grow: 1;
   display: flex;
@@ -127,25 +115,28 @@ const qrImagePath = computed(() => `/images/QRCards/qr${props.kiosk}.svg`)
   object-fit: contain;
 }
 
-.qr-description {
-  font-size: 32px;
-  font-weight: 600;
-  color: #333;
-}
-
+/* --- 최종 비디오 스타일 (호환성 + 성능) --- */
 .guide-video-section {
+  position: relative;
   width: 100%;
-  flex-shrink: 0;
+  height: 0;
+  /* 정확한 비율 적용 (2040 / 1704 * 100) */
+  padding-top: 119.72%; 
+  background-color: #000;
   border-radius: 32px;
   overflow: hidden;
+  flex-shrink: 0;
   margin-top: 16px;
-  transform: translateZ(0); /* 하드웨어 가속 유도 */
+  transform: translateZ(0);
 }
 
 .guide-video {
+  position: absolute;
+  top: 0;
+  left: 0;
   width: 100%;
-  height: auto;
-  display: block;
-  will-change: transform; /* 렌더링 최적화 암시 */
+  height: 100%;
+  object-fit: cover;
+  will-change: transform;
 }
 </style>
