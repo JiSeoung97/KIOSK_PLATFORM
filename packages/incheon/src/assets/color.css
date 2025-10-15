@@ -1,0 +1,41 @@
+:root {
+  /* Primary - 메인 브랜드 색상 */
+  --primary: #32a1ff;
+  --primary-hover: #0099ff;
+  --primary-dark: #2595ff;
+  --primary-lighter: #056cfe;
+  --primary-accent: #2e90fa;
+  --primary-focus: #007aff;
+
+  /* Congestion - 혼잡도 (실제 사용 색상) */
+  --congestion-low: #32a1ff; /* 여유 */
+  --congestion-medium: #00c73c; /* 보통 */
+  --congestion-high: #ff823f; /* 혼잡 */
+  --congestion-veryhigh: #ff5959; /* 매우혼잡 */
+  --congestion-none: #999999; /* 정보없음 */
+
+  /* Alert - 경고/알림 */
+  --alert-warning: #ff772d;
+  --alert-danger: #e53935;
+
+  /* Grays - 배경/텍스트 */
+  --gray-50: #f9fafb;
+  --gray-100: #f0f0f0;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --gray-400: #999999;
+  --gray-450: #9ca3af;
+  --gray-500: #808080;
+  --gray-600: #616161;
+  --gray-700: #555555;
+  --gray-800: #333333;
+  --gray-900: #111827;
+
+  /* Background */
+  --bg-white: #ffffff;
+  --bg-black: #000000;
+  --bg-black-light: #00000080;
+  --bg-blue-light: #eef3ff;
+  --bg-gray-light: #f1f3f5;
+  --bg-gray-hover: #f3f4f6;
+}

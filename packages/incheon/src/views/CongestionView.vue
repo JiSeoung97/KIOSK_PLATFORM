@@ -11,5 +11,6 @@
 <style scoped lang="scss">
 .congestion-view {
   // 스타일 추가 예정
+  background-color: var(--congestion-low);
 }
 </style>
