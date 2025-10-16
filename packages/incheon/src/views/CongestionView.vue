@@ -8,9 +8,10 @@
   </div>
 </template>
 
-<style scoped lang="scss">
+<style scoped>
 .congestion-view {
-  // 스타일 추가 예정
+  width: 100px;
+  height: 100px;
   background-color: var(--congestion-low);
 }
 </style>

@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 import KioskView from '@/views/KioskView.vue'
 import TestShared from '@/views/TestView/TestShared.vue'
+import CongestionView from '@/views/CongestionView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -37,6 +38,18 @@ const router = createRouter({
         bodyClass: 'kiosk-view',
         removeBodyPadding: true,
         isKiosk: true,
+      },
+    },
+    {
+      path: '/congestion',
+      name: 'congestion',
+      component: CongestionView,
+      meta: {
+        title: '인천공항 혼잡도',
+        bodyClass: 'congestion-view',
+        removeBodyPadding: true,
+        isKiosk: true,
+        fullscreen: true,
       },
     },
   ],
@@ -80,6 +93,25 @@ router.beforeEach((to, from, next) => {
     document.body.style.padding = ''
     document.body.style.scrollbarWidth = ''
     document.body.style.msOverflowStyle = ''
+  }
+
+  // 전체화면 모드
+  if (to.meta?.fullscreen) {
+    document.body.style.overflow = 'hidden'
+    document.body.style.scrollbarWidth = 'none'
+    document.body.style.msOverflowStyle = 'none'
+
+    if (!document.getElementById('hide-scrollbar')) {
+      const style = document.createElement('style')
+      style.id = 'hide-scrollbar'
+      style.innerHTML = `
+        body::-webkit-scrollbar { display: none; }
+        .congestion-view::-webkit-scrollbar { display: none; }
+      `
+      document.head.appendChild(style)
+    }
+  } else {
+    document.body.style.overflow = ''
   }
 
   next()

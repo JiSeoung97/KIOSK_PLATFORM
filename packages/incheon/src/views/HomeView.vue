@@ -4,7 +4,9 @@
       <h1>인천공항 키오스크 선택</h1>
       <p class="subtitle">테스트할 키오스크를 선택하세요</p>
     </header>
-
+    <div class="quick-links">
+      <router-link to="/congestion" class="quick-link-btn"> 📍 혼잡도 지도 보기 </router-link>
+    </div>
     <div class="kiosk-grid">
       <div v-for="num in 8" :key="`kiosk-${num}`" class="kiosk-card" @click="goToKiosk(num)">
         <div class="kiosk-icon">
@@ -52,6 +54,30 @@ const goToKiosk = (num) => {
 .subtitle {
   font-size: 1.2rem;
   opacity: 0.9;
+}
+
+.quick-links {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 40px;
+}
+
+.quick-link-btn {
+  padding: 16px 32px;
+  background-color: var(--primary);
+  color: var(--bg-white);
+  text-decoration: none;
+  border-radius: 12px;
+  font-size: 18px;
+  font-weight: 600;
+  transition: all 0.3s;
+}
+
+.quick-link-btn:hover {
+  background-color: var(--primary-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(50, 161, 255, 0.3);
 }
 
 .kiosk-grid {
