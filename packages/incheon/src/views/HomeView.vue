@@ -4,9 +4,9 @@
       <h1>인천공항 키오스크 선택</h1>
       <p class="subtitle">테스트할 키오스크를 선택하세요</p>
     </header>
-    <div class="quick-links">
+    <!-- <div class="quick-links">
       <router-link to="/congestion" class="quick-link-btn"> 📍 혼잡도 지도 보기 </router-link>
-    </div>
+    </div> -->
     <div class="kiosk-grid">
       <div v-for="num in 8" :key="`kiosk-${num}`" class="kiosk-card" @click="goToKiosk(num)">
         <div class="kiosk-icon">

@@ -12,9 +12,7 @@
         <Button variant="secondary" size="md" @click="handleClick('Secondary')">
           Secondary Button
         </Button>
-        <Button variant="ghost" size="md" @click="handleClick('Ghost')">
-          Ghost Button
-        </Button>
+        <Button variant="ghost" size="md" @click="handleClick('Ghost')"> Ghost Button </Button>
       </div>
     </section>
 
@@ -45,7 +43,7 @@
     <!-- 모든 조합 테스트 -->
     <section class="test-section">
       <h2>4. 전체 조합 테스트</h2>
-      
+
       <h3>Primary Buttons</h3>
       <div class="button-group">
         <Button variant="primary" size="sm">Small</Button>
@@ -118,8 +116,6 @@
 </template>
 
 <script setup>
-import { Button, tokens } from '@kiosk/shared'
-
 const handleClick = (type) => {
   alert(`${type} 버튼이 클릭되었습니다!`)
 }
@@ -148,7 +144,7 @@ const handleClick = (type) => {
 h1 {
   font-size: 48px;
   margin-bottom: 40px;
-  color: #001A33;
+  color: #001a33;
 }
 
 .test-section {
@@ -162,7 +158,7 @@ h1 {
 h2 {
   font-size: 32px;
   margin-bottom: 20px;
-  color: #0054A6;
+  color: #0054a6;
 }
 
 h3 {
@@ -185,9 +181,9 @@ h3 {
 
 .token-preview {
   padding: 30px;
-  background: #F5F7FA;
+  background: #f5f7fa;
   border-radius: 12px;
-  border: 2px solid #E6F2FF;
+  border: 2px solid #e6f2ff;
 }
 
 .token-grid {
@@ -204,7 +200,7 @@ h3 {
   padding: 15px;
   background: white;
   border-radius: 8px;
-  border: 1px solid #E0E0E0;
+  border: 1px solid #e0e0e0;
 }
 
 .token-item strong {
@@ -227,8 +223,8 @@ h3 {
 }
 
 .dev-guide {
-  background: #FFF9E6;
-  border: 2px solid #FFD700;
+  background: #fff9e6;
+  border: 2px solid #ffd700;
 }
 
 .dev-guide ol {
@@ -239,7 +235,7 @@ h3 {
 
 .dev-guide code {
   background: #333;
-  color: #FFD700;
+  color: #ffd700;
   padding: 2px 8px;
   border-radius: 4px;
   font-family: monospace;
@@ -248,8 +244,8 @@ h3 {
 .highlight {
   margin-top: 20px;
   padding: 15px;
-  background: #D4EDDA;
-  border: 2px solid #28A745;
+  background: #d4edda;
+  border: 2px solid #28a745;
   border-radius: 8px;
   font-size: 20px;
   font-weight: bold;

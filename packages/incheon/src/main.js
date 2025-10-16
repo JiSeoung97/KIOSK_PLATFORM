@@ -5,10 +5,7 @@ import App from './App.vue'
 import router from './router'
 
 // ⭐️ Shared 컴포넌트 & 토큰
-import '@kiosk/shared'
-
-// ⭐️ Shared 스타일 (명시적 import)
-// import '@kiosk/shared/style.css'
+// import '@kiosk/shared'
 
 // ⭐️ incheon color (명시적 import)
 import '@/assets/color.css'

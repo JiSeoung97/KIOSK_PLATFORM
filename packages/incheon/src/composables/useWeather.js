@@ -1,4 +1,3 @@
-
 // packages/incheon/src/composables/useWeather.js
 
 import { ref, onMounted } from 'vue'
