@@ -1,12 +1,34 @@
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
-import { MapViewProps, MapViewEmits } from '../plugins/naverMaps'
-let props = defineProps<MapViewProps>()
-let emits = defineEmits<MapViewEmits>()
+import { loadNaverMapsSDK } from '@/plugins/naverMaps'
+const props = defineProps<{
+  center: { lat: number; lng: number }
+  zoom: number
+  markers?: Array<{
+    position: { lat: number; lng: number }
+    icon?: string
+    title?: string
+  }>
+  polylines?: Array<{
+    path: [naver.maps.LatLng, naver.maps.LatLng]
+    strokeColor: string
+    strokeWeight: number
+  }>
+}>()
+const emit = defineEmits<{
+  'map-ready': [map: naver.maps.Map]
+  'marker-click': [marker: naver.maps.Marker]
+  'map-click': [latlng: { lat: number; lng: number }]
+}>()
 
-const mapContainer = ref<HTMLElement | null>(null)
 const mapInstance = ref<naver.maps.Map | null>(null)
-const markers = ref<naver.maps.Marker[]>([])
+const markers = ref<{
+  departureMarker: [naver.maps.Marker]
+  zoomMarker: [naver.maps.Marker]
+  elementMarker: [naver.maps.Marker]
+  userMarker: [naver.maps.Marker]
+  boardingMarker: [naver.maps.Marker]
+}>()
 const polylines = ref<naver.maps.Polyline[]>([])
 
 const initMap = () => {
@@ -34,12 +56,14 @@ const initMap = () => {
 }
 
 // 마커 생성
-const createMarker = (markerInfos) => {
-  markers.value.forEach((marker) => {
-    marker.setMap(null)
-  })
-  markers.value = []
-  markerInfos.array.forEach((markerInfo) => {
+const createMarker = (
+  markerInfos: Array<{
+    position: { lat: number; lng: number }
+    icon?: string
+    title?: string
+  }>
+) => {
+  markerInfos?.forEach((markerInfo) => {
     const marker = new naver.maps.Marker({
       position: new naver.maps.LatLng(markerInfo.position.lat, markerInfo.position.lng),
       map: mapInstance.value,
@@ -48,44 +72,65 @@ const createMarker = (markerInfos) => {
     })
 
     naver.maps.Event.addListener(marker, 'click', () => {
-      emits('marker-click', marker)
+      emit('marker-click', marker)
       movePoint(marker.getPosition())
     })
 
-    markers.value.push(marker)
+    switch (markerInfo.title) {
+      case 'departure':
+        markers.value.departureMarker.push(marker)
+        break
+      case 'boarding':
+        markers.value.boardingMarker.push(marker)
+        break
+      case 'user':
+        markers.value.userMarker.push(marker)
+        break
+      case 'zoom':
+        markers.value.zoomMarker.push(marker)
+        break
+      case 'element':
+        markers.value.elementMarker.push(marker)
+        break
+    }
   })
 }
 
 // 지도 이동
-const movePoint = (newCenter) => {
-  let movePoint = new naver.maps.LatLng(newCenter.lat, newCenter.lng)
+const movePoint = (newCenter: naver.maps.LatLng) => {
   let transition = {
     duration: 100,
     easing: 'easeOutCubic',
   }
-  mapInstance.value.panTo(movePoint, transition)
+  mapInstance.value.panTo(newCenter, transition)
 }
 
 // 폴리라인 생성
-const createPolyline = (position) => {
-  let polyline = new naver.maps.Polyline({
-    map: null,
-    path: position,
-    clickable: false,
-    strokeColor: 'var(--primary-lighter)',
-    strokeOpacity: 0.1,
-    strokeWeight: 40,
-    strokeLineCap: 'butt',
+const createPolyline = (
+  newPolylines: Array<{
+    path: [naver.maps.LatLng, naver.maps.LatLng]
+    strokeColor: string
+    strokeWeight: number
+  }>
+) => {
+  newPolylines.forEach((polyline) => {
+    let newPolyline = new naver.maps.Polyline({
+      map: mapInstance.value,
+      path: polyline.path,
+      clickable: false,
+      strokeColor: polyline.strokeColor,
+      strokeOpacity: 0.1,
+      strokeWeight: polyline.strokeWeight,
+      strokeLineCap: 'butt',
+    })
+    polylines.value.push(newPolyline)
   })
-  polylines.value.push(polyline)
 }
 
-// to be
-// 추후 마커별 폴리라인 path 만들 예정
 watch(
   () => props.center,
   (newCenter) => {
-    movePoint(newCenter)
+    movePoint(new naver.maps.LatLng(newCenter.lat, newCenter.lng))
   }
 )
 watch(
@@ -94,9 +139,21 @@ watch(
     createMarker(markerInfos)
   }
 )
-onMounted(() => {
+watch(
+  () => props.polylines,
+  (polylines) => {
+    createPolyline(polylines)
+  }
+)
+onMounted(async () => {
+  await loadNaverMapsSDK()
   mapInstance.value = initMap()
-  emits('map-ready', mapInstance.value)
+
+  naver.maps.Event.addListener(mapInstance.value, 'click', (e: any) => {
+    emit('map-click', { lat: e.coord.lat(), lng: e.coord.lng() })
+  })
+
+  emit('map-ready', mapInstance.value)
 })
 </script>
 <template>

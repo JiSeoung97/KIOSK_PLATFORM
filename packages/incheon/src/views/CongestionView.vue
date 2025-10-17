@@ -1,20 +1,40 @@
-<script setup>
+<script setup lang="ts">
 import MapView from './MapView.vue'
 import BottomSheet from '@/components/bottomSheet/BottomSheet.vue'
 import { ref } from 'vue'
 
-let center = ref({ lat: 37.4484, lng: 126.451593 })
-let zoom = ref(17)
+const center = ref({ lat: 37.4484, lng: 126.451593 })
+const zoom = ref(17)
+const mapInstance = ref(null)
+const markers = ref(null)
 
-const handleMapReady = (map) => {
-  console.log('map-ready 받았음!', map)
+const handleMapReady = (map: naver.maps.Map) => {
+  console.log('map 로딩완료!', map)
+  mapInstance.value = map
+}
+
+const handleMarkerClick = (marker: naver.maps.Marker) => {
+  console.log('마커 클릭', marker)
+  markers.value = marker
+  //to do infowindow open로직 추가될 예정
+}
+
+const handleMapClick = (position: { lat: number; lng: number }) => {
+  console.log('mapClick ', position)
+  // to do windowinfo 및 eastWest 선택해제 로직 추가 예정
 }
 </script>
 
 <template>
   <div class="congestion-view">
     <!-- 인천공항 혼잡도 화면 (마이그레이션 예정) -->
-    <MapView :center="center" :zoom="zoom" @map-ready="handleMapReady"></MapView>
+    <MapView
+      :center="center"
+      :zoom="zoom"
+      @map-ready="handleMapReady"
+      @marker-click="handleMarkerClick"
+      @map-click="handleMapClick"
+    ></MapView>
   </div>
   <BottomSheet> </BottomSheet>
 </template>
@@ -32,10 +52,5 @@ const handleMapReady = (map) => {
   background-color: transparent;
   overflow: hidden;
   z-index: 10;
-}
-.mapMoveTest {
-  width: 30px;
-  height: 30px;
-  background-color: var(--congestion-low);
 }
 </style>

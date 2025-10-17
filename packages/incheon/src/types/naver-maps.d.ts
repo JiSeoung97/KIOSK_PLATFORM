@@ -2,7 +2,6 @@ declare global {
   interface Window {
     naver: typeof naver
   }
-
   namespace naver {
     namespace maps {
       // ========== 기본 클래스 ==========
