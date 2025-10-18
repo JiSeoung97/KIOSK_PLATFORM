@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import { loadNaverMapsSDK } from '@/plugins/naverMaps'
 const props = defineProps<{
   center: { lat: number; lng: number }
@@ -23,12 +23,18 @@ const emit = defineEmits<{
 
 const mapInstance = ref<naver.maps.Map | null>(null)
 const markers = ref<{
-  departureMarker: [naver.maps.Marker]
-  zoomMarker: [naver.maps.Marker]
-  elementMarker: [naver.maps.Marker]
-  userMarker: [naver.maps.Marker]
-  boardingMarker: [naver.maps.Marker]
-}>()
+  departureMarker: naver.maps.Marker[]
+  zoomMarker: naver.maps.Marker[]
+  elementMarker: naver.maps.Marker[]
+  userMarker: naver.maps.Marker[]
+  boardingMarker: naver.maps.Marker[]
+}>({
+  departureMarker: [],
+  zoomMarker: [],
+  elementMarker: [],
+  userMarker: [],
+  boardingMarker: [],
+})
 const polylines = ref<naver.maps.Polyline[]>([])
 
 const initMap = () => {
@@ -98,6 +104,8 @@ const createMarker = (
 
 // 지도 이동
 const movePoint = (newCenter: naver.maps.LatLng) => {
+  if (!mapInstance.value) return
+
   let transition = {
     duration: 100,
     easing: 'easeOutCubic',
@@ -136,13 +144,17 @@ watch(
 watch(
   () => props.markers,
   (markerInfos) => {
-    createMarker(markerInfos)
+    if (markerInfos) {
+      createMarker(markerInfos)
+    }
   }
 )
 watch(
   () => props.polylines,
   (polylines) => {
-    createPolyline(polylines)
+    if (polylines) {
+      createPolyline(polylines)
+    }
   }
 )
 onMounted(async () => {

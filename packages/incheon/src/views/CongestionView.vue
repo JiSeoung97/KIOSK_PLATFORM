@@ -5,8 +5,8 @@ import { ref } from 'vue'
 
 const center = ref({ lat: 37.4484, lng: 126.451593 })
 const zoom = ref(17)
-const mapInstance = ref(null)
-const markers = ref(null)
+const mapInstance = ref<naver.maps.Map | null>(null)
+const markers = ref<naver.maps.Marker | null>(null)
 
 const handleMapReady = (map: naver.maps.Map) => {
   console.log('map 로딩완료!', map)

@@ -1,5 +1,3 @@
-// src/plugins/naverMaps.ts
-
 // ===== 1. SDK 로드 로직 =====
 export const loadNaverMapsSDK = (): Promise<void> => {
   return new Promise((resolve, reject) => {

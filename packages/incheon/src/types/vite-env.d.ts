@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+/// <reference path="./naver-maps.d.ts" />
 
 declare global {
   interface ImportMetaEnv {
