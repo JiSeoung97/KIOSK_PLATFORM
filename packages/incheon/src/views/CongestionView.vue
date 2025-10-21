@@ -5,7 +5,7 @@ import AdModal from '@/components/modals/AdModal.vue'
 import GateModal from '@/components/modals/GateModal.vue'
 import TrainCenterModal from '@/components/modals/TrainCenterModal.vue'
 import { ref, watch } from 'vue'
-import { useMakerData } from '@/composables/useMarkerData'
+import { useMarkerData } from '@/composables/useMarkerData'
 const center = ref({ lat: 37.4484, lng: 126.451593 })
 const zoom = ref(17)
 const mapInstance = ref<naver.maps.Map | null>(null)
@@ -30,7 +30,7 @@ const boardingGateNum = ref()
 
 // markerData
 const inputMarkerData = () => {
-  markerData.value = useMakerData.init()
+  markerData.value = useMarkerData.init()
 }
 // boardingGate 번호 유효성검사
 

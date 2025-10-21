@@ -1,10 +1,10 @@
 import mockData from '/public/data/mock-data.js'
 import { ref } from 'vue'
-export const useMakerData = (() => {
+export const useMarkerData = (() => {
   let departures
   let elements
   let boardingGates
-  let markers = []
+  let markers = ref([])
   const boardingNum = ref(null)
 
   const markerData = () => {
@@ -101,7 +101,7 @@ export const useMakerData = (() => {
       departureMarker()
       boardingMarker()
       elementMarker()
-      return markers
+      return markers.value
     },
   }
 })()
