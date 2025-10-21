@@ -26,7 +26,10 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"]
-    }
+    },
+
+    /* Monorepo */
+    "composite": true
   },
   "include": [
     "src/**/*.ts",
