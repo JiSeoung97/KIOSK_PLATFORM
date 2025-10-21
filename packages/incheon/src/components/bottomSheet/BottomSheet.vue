@@ -1,9 +1,22 @@
 <script setup lang="ts">
-import Congestion from './Congestion.vue'
+import CongestionTable from './CongestionTable.vue'
+import MenuTabs from './MenuTabs.vue'
+import { ref } from 'vue'
+
+const activeTab = ref<string>()
+
+const handleActiveTab = (active: string) => {
+  activeTab.value = active
+}
 </script>
 <template>
   <div class="bottomSheet-container">
-    <Congestion></Congestion>
+    <MenuTabs @active-tab="handleActiveTab"></MenuTabs>
+    <CongestionTable v-if="activeTab === 'congestion'"></CongestionTable>
+    <!--
+    추후 구현 예정
+    <estimate><estimate>
+    -->
   </div>
 </template>
 <style scoped>

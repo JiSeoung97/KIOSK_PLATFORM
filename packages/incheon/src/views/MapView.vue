@@ -19,6 +19,7 @@ const emit = defineEmits<{
   'map-ready': [map: naver.maps.Map]
   'marker-click': [marker: naver.maps.Marker]
   'map-click': [latlng: { lat: number; lng: number }]
+  'zoom-changed': [zoom: number]
 }>()
 
 const mapInstance = ref<naver.maps.Map | null>(null)
@@ -36,7 +37,7 @@ const markers = ref<{
   boardingMarker: [],
 })
 const polylines = ref<naver.maps.Polyline[]>([])
-
+const zoomLv = ref<number>()
 const initMap = () => {
   const mapOptions = {
     center: new naver.maps.LatLng(props.center.lat, props.center.lng),
@@ -73,8 +74,12 @@ const createMarker = (
     const marker = new naver.maps.Marker({
       position: new naver.maps.LatLng(markerInfo.position.lat, markerInfo.position.lng),
       map: mapInstance.value,
-      icon: markerInfo.icon,
       title: markerInfo.title,
+      icon: {
+        content: markerInfo.icon,
+        size: new naver.maps.Size(27, 35),
+        anchor: new naver.maps.Point(0, 30),
+      },
     })
 
     naver.maps.Event.addListener(marker, 'click', () => {
@@ -163,6 +168,11 @@ onMounted(async () => {
 
   naver.maps.Event.addListener(mapInstance.value, 'click', (e: any) => {
     emit('map-click', { lat: e.coord.lat(), lng: e.coord.lng() })
+  })
+
+  naver.maps.Event.addListener(mapInstance.value, 'zoom_changed', () => {
+    zoomLv.value = mapInstance.value.getZoom()
+    emit('zoom-changed', zoomLv.value)
   })
 
   emit('map-ready', mapInstance.value)
