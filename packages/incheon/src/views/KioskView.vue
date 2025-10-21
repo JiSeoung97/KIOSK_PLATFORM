@@ -1,5 +1,4 @@
 <script setup>
-// ... script 부분은 변경사항 없습니다 ...
 import CongestionQRCard from '@/components/cards/CongestionQRCard.vue'
 import { useWeather } from '@/composables/useWeather'
 import { ref, onMounted, onUnmounted } from 'vue'
