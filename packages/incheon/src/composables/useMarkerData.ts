@@ -1,17 +1,24 @@
+// @ts-ignore
 import mockData from '/public/data/mock-data.js'
 import { ref } from 'vue'
 export const useMarkerData = (() => {
   let departures
   let elements
   let boardingGates
-  let markers = ref([])
-  const boardingNum = ref(null)
+  let markers = ref<
+    {
+      position: { lat: number; lng: number }
+      icon?: string
+      title?: string
+    }[]
+  >([])
+  const boardingNum = ref<number | null>(null)
 
   const markerData = () => {
     departures = mockData.buildings[0].areas
     boardingGates = mockData.buildings[1].areas
     elements = mockData.elements.areas
-    boardingNum.value = sessionStorage.getItem('boardingNum')
+    boardingNum.value = Number(sessionStorage.getItem('boardingNum'))
   }
   const departureMarkerIcon = (index) => {
     let departureNum = Math.floor(index / 2) + 1
@@ -62,14 +69,14 @@ export const useMarkerData = (() => {
           '<div style="display:flex;width:24px; height:24px; border:1px solid #ffffff; background-color: #808080;justify-content:center;align-items:center; border-radius:50%; font-size:12px;color: #FFFFFF">?</div>'
         break
     }
-    console.log(icon)
     return icon
   }
 
   const departureMarker = () => {
     departures.forEach((departure, index) => {
-      if (index < 10) {
-        markers.push({
+      const USE_DEPARTURE = 10 // 현재 사용중인 출국장 수
+      if (index < USE_DEPARTURE) {
+        markers.value.push({
           position: departure.position,
           title: 'departure',
           icon: departureMarkerIcon(index),
@@ -81,7 +88,7 @@ export const useMarkerData = (() => {
   const boardingMarker = () => {
     boardingGates.forEach((boardingGate) => {
       if (boardingGate.name == `탑승게이트${boardingNum.value}`)
-        markers.push({
+        markers.value.push({
           position: boardingGate.position,
           title: 'boarding',
           icon: '<div style="display:flex;width:24px; height:24px; border:1px solid #ffffff; background-color: #056CFE;justify-content:center;align-items:center; border-radius:50%; font-size:12px;color: #FFFFFF">G</div>',
@@ -91,17 +98,26 @@ export const useMarkerData = (() => {
 
   const elementMarker = () => {
     elements.forEach((element) => {
-      markers.push({ position: element.position, title: 'element', icon: elementIcon(element) })
+      markers.value.push({
+        position: element.position,
+        title: 'element',
+        icon: elementIcon(element),
+      })
     })
   }
-
-  return {
-    init: () => {
-      markerData()
-      departureMarker()
-      boardingMarker()
-      elementMarker()
-      return markers.value
-    },
+  // 외부에서 boardingNum이 수정되면 boardingMarker생성
+  const updateBoardingMarker = (num: number) => {
+    boardingNum.value = num
+    markers.value = markers.value.filter((m) => m.title !== 'boarding')
+    boardingMarker()
   }
+  const init = () => {
+    markers.value = []
+    markerData()
+    departureMarker()
+    boardingMarker()
+    elementMarker()
+    return markers.value
+  }
+  return { markers, init, updateBoardingMarker }
 })()

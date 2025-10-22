@@ -76,8 +76,9 @@ const handleZoomChanged = (zoomLv: number) => {
 
 watch(
   () => boardingGateNum.value,
-  () => {
-    inputMarkerData()
+  (newNum: number) => {
+    useMarkerData.updateBoardingMarker(newNum)
+    markerData.value = useMarkerData.markers.value
   }
 )
 </script>

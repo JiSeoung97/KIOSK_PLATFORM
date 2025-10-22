@@ -83,7 +83,7 @@ declare global {
         getPaths(): LatLng[][]
         setPaths(paths: Array<Array<LatLng | Coord>>): void
       }
-
+      class MapEventListener {}
       class Circle {
         constructor(options: CircleOptions)
         setMap(map: Map | null): void

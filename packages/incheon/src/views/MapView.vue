@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, watch } from 'vue'
+import { ref, onMounted, watch, onBeforeUnmount } from 'vue'
 import { loadNaverMapsSDK } from '@/plugins/naverMaps'
 const props = defineProps<{
   center: { lat: number; lng: number }
@@ -21,7 +21,7 @@ const emit = defineEmits<{
   'map-click': [latlng: { lat: number; lng: number }]
   'zoom-changed': [zoom: number]
 }>()
-
+const mapListener = ref<naver.maps.MapEventListener[]>([])
 const mapInstance = ref<naver.maps.Map | null>(null)
 const markers = ref<{
   departureMarker: naver.maps.Marker[]
@@ -82,11 +82,11 @@ const createMarker = (
       },
     })
 
-    naver.maps.Event.addListener(marker, 'click', () => {
+    const markerClick = naver.maps.Event.addListener(marker, 'click', () => {
       emit('marker-click', marker)
       movePoint(marker.getPosition())
     })
-
+    mapListener.value.push(markerClick)
     switch (markerInfo.title) {
       case 'departure':
         markers.value.departureMarker.push(marker)
@@ -176,6 +176,16 @@ onMounted(async () => {
   })
 
   emit('map-ready', mapInstance.value)
+})
+
+onBeforeUnmount(() => {
+  mapListener.value.forEach((listener) => {
+    naver.maps.Event.removeListener(listener)
+  })
+  if (mapInstance.value) {
+    mapInstance.value.destroy()
+    mapInstance.value = null
+  }
 })
 </script>
 <template>
