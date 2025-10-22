@@ -1,4 +1,4 @@
-<!-- 추후 개발 예정 -->
+<!--추후 개발 예정-->
 <script lang="ts" setup>
 const emit = defineEmits<{ close: [] }>()
 

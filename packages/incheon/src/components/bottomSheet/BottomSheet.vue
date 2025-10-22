@@ -3,7 +3,7 @@ import CongestionTable from './CongestionTable.vue'
 import MenuTabs from './MenuTabs.vue'
 import { ref } from 'vue'
 
-const activeTab = ref<string>()
+const activeTab = ref<string>('congestion')
 
 const handleActiveTab = (active: string) => {
   activeTab.value = active

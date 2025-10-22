@@ -21,7 +21,7 @@ const markerData = ref<
 >([])
 
 // modal 상태
-const showGateModal = ref(false)
+const showGateModal = ref(true)
 const showAdModal = ref(false)
 const showTrainModal = ref(false)
 
