@@ -24,12 +24,14 @@ export interface InfoWindowData {
  * - 네이버 지도 인스턴스 관리
  * - 마커 및 인포윈도우 상태 관리
  * - 줌 레벨 및 중심 좌표 추적
+ * - 탑승구 번호 관리
  */
 
 export const useMapStore = defineStore('map', () => {
   const mapInstance = ref<naver.maps.Map | null>(null)
   const isMapReady = ref<boolean>(false)
 
+  const boardingGateNum = ref<number>()
   const center = ref<{ lat: number; lng: number }>({
     lat: 37.4484,
     lng: 126.451593,
@@ -81,6 +83,9 @@ export const useMapStore = defineStore('map', () => {
     isMapReady.value = true
   }
 
+  function setBoardingGatenum(newboardingNum: number) {
+    boardingGateNum.value = newboardingNum
+  }
   function setCenter(newCenter: { lat: number; lng: number }): void {
     center.value = newCenter
     if (mapInstance.value) {
@@ -241,6 +246,7 @@ export const useMapStore = defineStore('map', () => {
     selectedInfoWindow,
     isElementVisible,
     elementSettingOn,
+    boardingGateNum,
 
     // Getters
     isInitialized,
@@ -267,5 +273,6 @@ export const useMapStore = defineStore('map', () => {
     setElementSettingOn,
     resetMapState,
     destroyMap,
+    setBoardingGatenum,
   }
 })

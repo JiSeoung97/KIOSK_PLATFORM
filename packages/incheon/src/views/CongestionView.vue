@@ -4,92 +4,73 @@ import BottomSheet from '@/components/bottomSheet/BottomSheet.vue'
 import AdModal from '@/components/modals/AdModal.vue'
 import GateModal from '@/components/modals/GateModal.vue'
 import TrainCenterModal from '@/components/modals/TrainCenterModal.vue'
-import { ref, watch } from 'vue'
+import { watch, onMounted } from 'vue'
 import { useMarkerData } from '@/composables/useMarkerData'
-const center = ref({ lat: 37.4484, lng: 126.451593 })
-const zoom = ref(17)
-const mapInstance = ref<naver.maps.Map | null>(null)
-const markers = ref<naver.maps.Marker | null>(null)
-// const infoWindow = ref(null)
+import { useUiStore } from '@/stores/ui'
+import { useMapStore } from '@/stores/map'
+import { useRoute } from 'vue-router'
 
-const markerData = ref<
-  {
-    position: { lat: number; lng: number }
-    title: string
-    icon: string
-  }[]
->([])
+// 상태관리
+const uiStore = useUiStore()
+const mapStore = useMapStore()
 
-// modal 상태
-const showGateModal = ref(true)
-const showAdModal = ref(false)
-const showTrainModal = ref(false)
-
-// boardingGate 번호
-const boardingGateNum = ref()
-
+// route
+const route = useRoute()
 // markerData
 const inputMarkerData = () => {
-  markerData.value = useMarkerData.init()
-}
-// boardingGate 번호 유효성검사
-
-const checkBoardingGateNum = (boardingNum: number) => {
-  return (
-    (boardingNum > 50 && boardingNum < 101) ||
-    boardingNum > 132 ||
-    boardingNum == 4 ||
-    boardingNum == 5 ||
-    boardingNum == 13 ||
-    boardingNum == 44 ||
-    boardingNum == null
-  )
+  let markers = useMarkerData.init()
+  markers.forEach((marker) => {
+    mapStore.addMarker(marker)
+  })
 }
 
 const handleMapReady = async (map: naver.maps.Map) => {
   console.log('map 로딩완료!', map)
-  mapInstance.value = map
+  mapStore.setMapInstance(map)
   await inputMarkerData()
 }
 
 const handleMarkerClick = (marker: naver.maps.Marker) => {
   console.log('마커 클릭', marker)
-  markers.value = marker
   //to do infowindow open로직 추가될 예정
 }
 
 const handleMapClick = (position: { lat: number; lng: number }) => {
   console.log('mapClick ', position)
   // to do windowinfo 및 eastWest 선택해제 로직 추가 예정
+  mapStore.closeAllInfoWindows()
 }
 
 const handleGateSubmit = (boardingNum: number) => {
-  let checkNum = checkBoardingGateNum(boardingNum)
-  if (!checkNum) {
-    boardingGateNum.value = boardingNum
-  }
+  mapStore.setBoardingGatenum(boardingNum)
 }
+
 // 줌 변경 이벤트
 const handleZoomChanged = (zoomLv: number) => {
-  zoom.value = zoomLv
+  mapStore.setZoom(zoomLv)
 }
 
 watch(
-  () => boardingGateNum.value,
+  () => mapStore.boardingGateNum,
   (newNum: number) => {
     useMarkerData.updateBoardingMarker(newNum)
-    markerData.value = useMarkerData.markers.value
+    mapStore.markers = useMarkerData.markers.value
   }
 )
+
+onMounted(() => {
+  let kioskNum = Number(route.params.kioskNum) | 1
+  uiStore.openTrainCenterModal(kioskNum)
+})
 </script>
 
 <template>
   <div class="congestion-view">
     <!-- 인천공항 혼잡도 화면 (마이그레이션 예정) -->
     <MapView
-      :center="center"
-      :zoom="zoom"
-      :markers="markerData"
+      :center="mapStore.center"
+      :zoom="mapStore.zoom"
+      :markers="mapStore.markers"
       @map-ready="handleMapReady"
       @marker-click="handleMarkerClick"
       @map-click="handleMapClick"
@@ -99,11 +80,19 @@ watch(
   <BottomSheet> </BottomSheet>
 
   <!-- Modal -->
-  <GateModal v-if="showGateModal" @close="showGateModal = false" @submit="handleGateSubmit" />
+  <GateModal
+    v-if="uiStore.isGateModalOpen"
+    @close="uiStore.closeGateModal"
+    @submit="handleGateSubmit"
+  />
 
-  <AdModal v-if="showAdModal" @close="showAdModal = false" />
+  <AdModal v-if="uiStore.isAdModalOpen" @close="uiStore.closeAdModal" />
 
-  <TrainCenterModal v-if="showTrainModal" @close="showTrainModal = false" />
+  <TrainCenterModal
+    v-if="uiStore.isTrainCenterModalOpen"
+    @close="uiStore.closeTrainCenterModal"
+    :kiosk="uiStore.trainCenterKioskNum"
+  />
 </template>
 
 <style scoped>

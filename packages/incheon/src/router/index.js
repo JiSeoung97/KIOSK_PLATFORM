@@ -41,7 +41,7 @@ const router = createRouter({
       },
     },
     {
-      path: '/congestion',
+      path: '/congestion/:kioskNum(\\d+)?',
       name: 'congestion',
       component: CongestionView,
       meta: {
