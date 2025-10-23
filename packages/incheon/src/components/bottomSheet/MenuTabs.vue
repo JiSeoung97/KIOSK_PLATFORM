@@ -17,14 +17,16 @@ const handleTabClick = (menu: string) => {
 </script>
 <template>
   <table id="menu" class="peek">
-    <tr>
-      <th :class="isActive ? 'menuBtn select' : 'menuBtn'" @click="handleTabClick('congestion')">
-        출국장 혼잡도
-      </th>
-      <th :class="!isActive ? 'menuBtn select' : 'menuBtn'" @click="handleTabClick('duration')">
-        예상 소요 시간
-      </th>
-    </tr>
+    <tbody>
+      <tr>
+        <th :class="isActive ? 'menuBtn select' : 'menuBtn'" @click="handleTabClick('congestion')">
+          출국장 혼잡도
+        </th>
+        <th :class="!isActive ? 'menuBtn select' : 'menuBtn'" @click="handleTabClick('duration')">
+          예상 소요 시간
+        </th>
+      </tr>
+    </tbody>
   </table>
 </template>
 <style scoped>

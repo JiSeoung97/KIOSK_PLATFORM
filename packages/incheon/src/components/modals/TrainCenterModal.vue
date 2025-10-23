@@ -1,22 +1,37 @@
-<!--추후 개발 예정-->
 <script lang="ts" setup>
-import { computed } from 'vue'
+import { computed, onMounted, onBeforeUnmount } from 'vue'
 const props = defineProps<{
   kiosk: number
 }>()
-const emit = defineEmits<{ close: [] }>()
+const emit = defineEmits<{
+  (e: 'close'): void
+}>()
 
 const handleCloseModal = () => {
   emit('close')
 }
+const trainCenterImages: Record<number, string> = {
+  5: new URL('@/assets/images/trainCenter5.gif', import.meta.url).href,
+  6: new URL('@/assets/images/trainCenter6.gif', import.meta.url).href,
+  7: new URL('@/assets/images/trainCenter7.gif', import.meta.url).href,
+  8: new URL('@/assets/images/trainCenter8.gif', import.meta.url).href,
+}
 
 const trainCenterImage = computed(() => {
-  return `/src/assets/images/trainCenter${props.kiosk}.gif`
+  return trainCenterImages[props.kiosk]
+})
+
+onMounted(() => {
+  document.body.style.overflow = 'hidden'
+})
+
+onBeforeUnmount(() => {
+  document.body.style.overflow = ''
 })
 </script>
 <template>
-  <div id="trainCenterOverlay" class="modal-overlay">
-    <div id="trainCenterModal" class="modal">
+  <div id="trainCenterOverlay" class="modal-overlay" @click="handleCloseModal">
+    <div id="trainCenterModal" class="modal" @click.stop>
       <div id="trainHeader">
         <span id="trainMap">출국장지도</span>
         <div id="trainClose" @click="handleCloseModal">&times;</div>

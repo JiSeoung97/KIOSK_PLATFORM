@@ -1,17 +1,19 @@
 import js from '@eslint/js'
 import pluginVue from 'eslint-plugin-vue'
 import eslintConfigPrettier from 'eslint-config-prettier'
+import tseslint from 'typescript-eslint'
 
 export default [
   {
-    ignores: ['**/dist/**', '**/node_modules/**', '**/.vscode/**']
+    ignores: ['**/dist/**', '**/node_modules/**', '**/.vscode/**'],
   },
-  
+
   js.configs.recommended,
+  ...tseslint.configs.recommended,
   ...pluginVue.configs['flat/essential'],
-  
+
   {
-    files: ['**/*.{js,mjs,vue}'],
+    files: ['**/*.{js,mjs,ts,mts,vue}'],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',
@@ -19,18 +21,29 @@ export default [
         window: 'readonly',
         document: 'readonly',
         navigator: 'readonly',
-        console: 'readonly'
-      }
+        console: 'readonly',
+        naver: 'readonly',
+      },
     },
     rules: {
       'vue/multi-word-component-names': 'off',
       'vue/html-self-closing': 'off',
-      'no-unused-vars': 'warn',
+      'no-unused-vars': 'off',
+      '@typescript-eslint/no-unused-vars': 'warn',
       'no-undef': 'warn',
       'no-console': 'off',
-      'no-debugger': 'off'
-    }
+      'no-debugger': 'off',
+    },
   },
-  
-  eslintConfigPrettier
+  {
+    files: ['**/*.vue'],
+    languageOptions: {
+      parserOptions: {
+        parser: tseslint.parser,
+        extraFileExtensions: ['.vue'],
+        sourceType: 'module',
+      },
+    },
+  },
+  eslintConfigPrettier,
 ]

@@ -8,7 +8,6 @@ export interface MarkerData {
   type: 'departure' | 'boarding' | 'element' | 'user'
   icon?: string
   title?: string
-  marker?: naver.maps.Marker | null
 }
 
 // 인포윈도우 데이터 인터페이스
@@ -40,11 +39,14 @@ export const useMapStore = defineStore('map', () => {
   const minZoom = ref<number>(15)
   const maxZoom = ref<number>(20)
 
-  const markers = ref<MarkerData[]>([])
-  const boardingMarkers = ref<MarkerData[]>([])
-  const elementMarkers = ref<MarkerData[]>([])
-  const userMarker = ref<MarkerData | null>(null)
-  const selectedMarker = ref<MarkerData | null>(null)
+  const markerDatas = ref<MarkerData[]>([])
+  const markers = ref<naver.maps.Marker[]>([])
+  const departures = ref<naver.maps.Marker[]>([])
+  const boardingMarkers = ref<naver.maps.Marker[]>([])
+  const elementMarkers = ref<naver.maps.Marker[]>([])
+  const zoomOutMarkers = ref<naver.maps.Marker[]>([])
+  const userMarker = ref<naver.maps.Marker | null>(null)
+  const selectedMarker = ref<naver.maps.Marker | null>(null)
 
   const infoWindows = ref<InfoWindowData[]>([])
   const selectedInfoWindow = ref<InfoWindowData | null>(null)
@@ -65,16 +67,8 @@ export const useMapStore = defineStore('map', () => {
     return zoom.value >= 18
   })
 
-  const allMarkers = computed<MarkerData[]>(() => {
+  const allMarkers = computed<naver.maps.Marker[]>(() => {
     return [...markers.value, ...boardingMarkers.value, ...elementMarkers.value]
-  })
-
-  const visibleMarkers = computed<MarkerData[]>(() => {
-    if (isZoomedIn.value) {
-      return allMarkers.value
-    }
-    // 줌아웃 시 element 마커 숨김
-    return [...markers.value, ...boardingMarkers.value]
   })
 
   // Actions
@@ -100,76 +94,94 @@ export const useMapStore = defineStore('map', () => {
     }
   }
 
-  function addMarker(markerData: MarkerData): void {
-    switch (markerData.type) {
+  function addMarker(marker: naver.maps.Marker): void {
+    switch (marker.getTitle()) {
       case 'departure':
-        markers.value.push(markerData)
+        departures.value.push(marker)
         break
       case 'boarding':
-        boardingMarkers.value.push(markerData)
+        boardingMarkers.value.push(marker)
         break
       case 'element':
-        elementMarkers.value.push(markerData)
+        elementMarkers.value.push(marker)
+        break
+      case 'zoomOut':
+        zoomOutMarkers.value.push(marker)
         break
       case 'user':
-        userMarker.value = markerData
+        userMarker.value = marker
         break
     }
-  }
-
-  function removeMarker(markerId: string): void {
-    markers.value = markers.value.filter((m) => m.id !== markerId)
-    boardingMarkers.value = boardingMarkers.value.filter((m) => m.id !== markerId)
-    elementMarkers.value = elementMarkers.value.filter((m) => m.id !== markerId)
-
-    if (userMarker.value?.id === markerId) {
-      userMarker.value = null
-    }
+    markers.value.push(marker)
   }
 
   function clearAllMarkers(): void {
     // 네이버 지도에서 마커 제거
     allMarkers.value.forEach((markerData) => {
-      if (markerData.marker) {
-        markerData.marker.setMap(null)
+      if (markerData) {
+        markerData.setMap(null)
       }
     })
 
     // State 초기화
     markers.value = []
+    departures.value = []
     boardingMarkers.value = []
     elementMarkers.value = []
+    zoomOutMarkers.value = []
     userMarker.value = null
     selectedMarker.value = null
   }
 
-  function clearMarkersByType(type: MarkerData['type']): void {
-    switch (type) {
-      case 'departure':
-        markers.value.forEach((m) => m.marker?.setMap(null))
-        markers.value = []
-        break
-      case 'boarding':
-        boardingMarkers.value.forEach((m) => m.marker?.setMap(null))
-        boardingMarkers.value = []
-        break
-      case 'element':
-        elementMarkers.value.forEach((m) => m.marker?.setMap(null))
-        elementMarkers.value = []
-        break
-      case 'user':
-        userMarker.value?.marker?.setMap(null)
-        userMarker.value = null
-        break
+  function clearMarkersByType(title: string): void {
+    const zoom = this.zoom
+
+    // 한 번에 처리
+    requestAnimationFrame(() => {
+      this.markers.forEach((marker) => {
+        const title = marker.getTitle()
+
+        // 조건 간소화
+        const shouldShow =
+          (title === 'zoomOut' && zoom < 17) ||
+          (title === 'departure' && zoom >= 17) ||
+          (title === 'element' && zoom >= 18) ||
+          title === 'boarding'
+
+        marker.setMap(shouldShow ? this.mapInstance : null)
+      })
+    })
+  }
+  function hideMarkerByZoomLv(): void {
+    if (zoom.value < 18) {
+      departures.value.forEach((marker) => {
+        marker.setMap(null)
+      })
+      elementMarkers.value.forEach((marker) => {
+        marker.setMap(null)
+      })
+      zoomOutMarkers.value.forEach((marker) => {
+        marker.setMap(mapInstance.value)
+      })
+    } else {
+      departures.value.forEach((marker) => {
+        marker.setMap(mapInstance.value)
+      })
+      elementMarkers.value.forEach((marker) => {
+        marker.setMap(mapInstance.value)
+      })
+      zoomOutMarkers.value.forEach((marker) => {
+        marker.setMap(null)
+      })
     }
   }
 
-  function setSelectedMarker(markerData: MarkerData | null): void {
+  function setSelectedMarker(markerData: naver.maps.Marker | null): void {
     selectedMarker.value = markerData
   }
 
-  function getMarkerById(markerId: string): MarkerData | undefined {
-    return allMarkers.value.find((m) => m.id === markerId)
+  function getMarkerBytitle(markerTitle: string): naver.maps.Marker | undefined {
+    return allMarkers.value.find((m) => m.getTitle() === markerTitle)
   }
 
   function addInfoWindow(infoWindowData: InfoWindowData): void {
@@ -247,24 +259,25 @@ export const useMapStore = defineStore('map', () => {
     isElementVisible,
     elementSettingOn,
     boardingGateNum,
+    markerDatas,
+    zoomOutMarkers,
+    departures,
 
     // Getters
     isInitialized,
     currentZoomLevel,
     isZoomedIn,
     allMarkers,
-    visibleMarkers,
 
     // Actions
     setMapInstance,
     setCenter,
     setZoom,
     addMarker,
-    removeMarker,
     clearAllMarkers,
     clearMarkersByType,
     setSelectedMarker,
-    getMarkerById,
+    getMarkerBytitle,
     addInfoWindow,
     removeInfoWindow,
     closeAllInfoWindows,
@@ -274,5 +287,6 @@ export const useMapStore = defineStore('map', () => {
     resetMapState,
     destroyMap,
     setBoardingGatenum,
+    hideMarkerByZoomLv,
   }
 })

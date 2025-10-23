@@ -1,8 +1,8 @@
 <script lang="ts" setup>
-import { ref } from 'vue'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
 const emit = defineEmits<{
-  close: []
-  submit: [boardingNum: number]
+  (e: 'close'): void
+  (e: 'submit', boardingNum: number): void
 }>()
 
 const boardingGateNum = ref<number>()
@@ -28,16 +28,23 @@ const isValidGateNum = (num: number | undefined): boolean => {
 }
 const handleGateSubmit = () => {
   if (isValidGateNum(boardingGateNum.value)) {
-    emit('submit', boardingGateNum.value)
+    emit('submit', boardingGateNum.value!)
     handleCloseModal()
   } else {
     alert('유효하지 않은 탑승구 번호입니다.')
   }
 }
+onMounted(() => {
+  document.body.style.overflow = 'hidden'
+})
+
+onBeforeUnmount(() => {
+  document.body.style.overflow = ''
+})
 </script>
 <template>
-  <div id="modal-background" class="modal-overlay">
-    <div class="modal">
+  <div id="modal-background" class="modal-overlay" @click="handleCloseModal">
+    <div class="modal" @click.stop>
       <div class="modal-header">
         <span id="input-gateNum">탑승구 번호를 입력해주세요.</span>
         <div class="modal-close" @click="handleCloseModal">&times;</div>
@@ -47,9 +54,12 @@ const handleGateSubmit = () => {
           class="gate-input"
           type="number"
           maxlength="3"
+          inputmode="numeric"
+          pattern="[0-9]*"
           min="1"
           max="132"
           v-model.number="boardingGateNum"
+          @keyup.enter="handleGateSubmit"
         />
       </div>
       <div class="subtext">탑승구까지의 이동 예상 소요시간을 알려드려요</div>
@@ -80,7 +90,7 @@ const handleGateSubmit = () => {
   display: flex;
   flex-direction: column;
   top: 10rem;
-  background-color: #fff;
+  background-color: var(--bg-white);
   border-radius: 16px;
   padding: 24px 16px 16px;
   justify-content: center;
@@ -94,7 +104,7 @@ const handleGateSubmit = () => {
 .modal-header {
   font-size: 18px;
   font-weight: 600;
-  color: #333;
+  color: var(--gray-800);
   margin-bottom: 32px;
 }
 .modal-close {
@@ -102,12 +112,12 @@ const handleGateSubmit = () => {
   top: 12px;
   right: 16px;
   font-size: 20px;
-  color: #999;
+  color: var(--gray-400);
   cursor: pointer;
   transition: color 0.2s;
 }
 .modal-close:hover {
-  color: #333;
+  color: var(--gray-800);
 }
 .input-container {
   position: relative;
@@ -116,38 +126,54 @@ const handleGateSubmit = () => {
 .gate-input {
   border: none;
   outline: none;
-  border-bottom: 2px solid #444;
+  border-bottom: 2px solid var(--gray-350);
   font-size: 28px;
   width: auto;
   min-width: 20px;
   text-align: center;
   outline: none;
   background-color: transparent;
-  color: #333;
+  color: var(--gray-800);
 }
 .gate-input:focus {
-  border-bottom-color: #007aff;
+  border-bottom-color: var(--primary-focus);
 }
 .subtext {
   font-size: 13px;
-  color: #888;
+  color: var(--gray-550);
   margin-bottom: 32px;
 }
 .confirm-btn {
   width: 100%;
-  background-color: #e5e7eb;
+  background-color: var(--gray-200);
   border: none;
   border-radius: 12px;
   padding: 12px 0;
   font-size: 16px;
-  color: #555;
+  color: var(--gray-700);
   cursor: pointer;
   transition: background-color 0.2s;
 }
 .confirm-btn:hover {
-  background-color: #0099ff;
+  background-color: var(--primary-hover);
 }
 .confirm-btn:active {
-  background-color: #9ca3af;
+  background-color: var(--gray-450);
+}
+input[type='number'] {
+  width: 3rem;
+  border-top: 0;
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 1px solid var(--bg-black);
+  padding-bottom: 3px;
+  text-align: center;
+  font-size: 1.75rem;
+}
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
 }
 </style>

@@ -47,7 +47,7 @@ declare global {
         constructor(options: MarkerOptions)
         setMap(map: Map | null): void
         getPosition(): LatLng
-        getTitle(): String
+        getTitle(): string
         setPosition(position: LatLng | Coord): void
         setIcon(icon: string | ImageIcon | SymbolIcon | HtmlIcon): void
         setTitle(title: string): void

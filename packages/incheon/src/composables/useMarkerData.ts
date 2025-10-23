@@ -1,11 +1,12 @@
+// 추후 mock-data 마이그레이션 작업 끝나면 수정 예정 일단 읽어오기는 함.
 // @ts-ignore
-import mockData from '/public/data/mock-data.js'
+import mockData from '@/mock/mock-data.js'
 import { ref } from 'vue'
 export const useMarkerData = (() => {
-  let departures
-  let elements
-  let boardingGates
-  let markers = ref<
+  let departures: Area[]
+  let elements: Element[]
+  let boardingGates: Area[]
+  const markers = ref<
     {
       position: { lat: number; lng: number }
       icon?: string
@@ -20,8 +21,8 @@ export const useMarkerData = (() => {
     elements = mockData.elements.areas
     boardingNum.value = Number(sessionStorage.getItem('boardingNum'))
   }
-  const departureMarkerIcon = (index) => {
-    let departureNum = Math.floor(index / 2) + 1
+  const departureMarkerIcon = (index: number) => {
+    const departureNum = Math.floor(index / 2) + 1
     if (index % 2 == 0) {
       return (
         '<div class = "markerIcon"style="display:flex ;transform: translateX(-50%);z-index :11;flex-direction:row;align-items: center; justify-content:center;height: 2.5rem;width:auto;margin-top:10px"><span style="display:flex;flex-direction:row;height:2rem;width:2rem;font-size:0.875rem;align-items: center; justify-content:center">' +
@@ -41,8 +42,38 @@ export const useMarkerData = (() => {
       )
     }
   }
+  const zoomOutIcon = (index: number) => {
+    const departureNum = Math.floor(index / 2) + 1
+    return (
+      '<div style="display:flex;z-index:1;transform: translateX(-50%);flex-direction: column;align-items: center;justify-content:center "><div style="display:flex ;background-color:#fff;width: 2.5rem; height: 2.5rem;padding-top:2px;flex-direction: column; border-radius: 1.25rem 1.25rem 1.25rem 1.25rem;font-size:1rem;color:;align-items: center;color:#056CFE; justify-content:center;border:0.848px solid #BDBDBD"><img class ="markerImg" src="/src/assets/images/flight_blue.svg" style="height:0.875rem;margin-right:1px">' +
+      departureNum +
+      '</div><span style="display:flex;flex-direction:row;height:auto;weight:auto;font-size:0.875rem;align-items: center; justify-content:center">' +
+      '출국장' +
+      '</span></div>'
+    )
+  }
 
-  const elementIcon = (element) => {
+  const calculateMidPoint = (
+    positon1: { lat: number; lng: number },
+    position2: { lat: number; lng: number }
+  ) => {
+    const lat1 = positon1.lat
+    const lat2 = position2.lat
+    const lng1 = positon1.lng
+    const lng2 = position2.lng
+
+    const resultLat = Math.round(((lat1 + lat2) / 2) * 10000000) / 10000000
+    const resultLng = Math.round(((lng1 + lng2) / 2) * 10000000) / 10000000
+    return { lat: resultLat, lng: resultLng }
+  }
+
+  const elementIcon = (element: {
+    id: string
+    name: string
+    position: { lat: number; lng: number }
+    floorInfo: string
+    description: string
+  }) => {
     const name = element.name.split(' ')[1]
 
     let icon
@@ -81,6 +112,13 @@ export const useMarkerData = (() => {
           title: 'departure',
           icon: departureMarkerIcon(index),
         })
+        if (index % 2 == 0) {
+          markers.value.push({
+            position: calculateMidPoint(departures[index].position, departures[index + 1].position),
+            title: 'zoomOut',
+            icon: zoomOutIcon(index),
+          })
+        }
       }
     })
   }

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref, onMounted, watch, onBeforeUnmount } from 'vue'
 import { loadNaverMapsSDK } from '@/plugins/naverMaps'
+import { useMapStore } from '@/stores/map'
+
 const props = defineProps<{
   center: { lat: number; lng: number }
   zoom: number
@@ -21,27 +23,17 @@ const emit = defineEmits<{
   'map-click': [latlng: { lat: number; lng: number }]
   'zoom-changed': [zoom: number]
 }>()
+
+// 상태관리
+const mapStore = useMapStore()
+
 const mapListener = ref<naver.maps.MapEventListener[]>([])
 const mapInstance = ref<naver.maps.Map | null>(null)
-const markers = ref<{
-  departureMarker: naver.maps.Marker[]
-  zoomMarker: naver.maps.Marker[]
-  elementMarker: naver.maps.Marker[]
-  userMarker: naver.maps.Marker[]
-  boardingMarker: naver.maps.Marker[]
-}>({
-  departureMarker: [],
-  zoomMarker: [],
-  elementMarker: [],
-  userMarker: [],
-  boardingMarker: [],
-})
-const polylines = ref<naver.maps.Polyline[]>([])
-const zoomLv = ref<number>()
+
 const initMap = () => {
   const mapOptions = {
     center: new naver.maps.LatLng(props.center.lat, props.center.lng),
-    zoom: props.zoom,
+    zoom: 16,
     mapTypes: new naver.maps.MapTypeRegistry({
       normal: naver.maps.NaverStyleMapTypeOptions.getVectorMap(),
     }),
@@ -85,25 +77,10 @@ const createMarker = (
     const markerClick = naver.maps.Event.addListener(marker, 'click', () => {
       emit('marker-click', marker)
       movePoint(marker.getPosition())
+      mapStore.selectedMarker = marker
     })
     mapListener.value.push(markerClick)
-    switch (markerInfo.title) {
-      case 'departure':
-        markers.value.departureMarker.push(marker)
-        break
-      case 'boarding':
-        markers.value.boardingMarker.push(marker)
-        break
-      case 'user':
-        markers.value.userMarker.push(marker)
-        break
-      case 'zoom':
-        markers.value.zoomMarker.push(marker)
-        break
-      case 'element':
-        markers.value.elementMarker.push(marker)
-        break
-    }
+    mapStore.addMarker(marker)
   })
 }
 
@@ -119,26 +96,26 @@ const movePoint = (newCenter: naver.maps.LatLng) => {
 }
 
 // 폴리라인 생성
-const createPolyline = (
-  newPolylines: Array<{
-    path: [naver.maps.LatLng, naver.maps.LatLng]
-    strokeColor: string
-    strokeWeight: number
-  }>
-) => {
-  newPolylines.forEach((polyline) => {
-    let newPolyline = new naver.maps.Polyline({
-      map: mapInstance.value,
-      path: polyline.path,
-      clickable: false,
-      strokeColor: polyline.strokeColor,
-      strokeOpacity: 0.1,
-      strokeWeight: polyline.strokeWeight,
-      strokeLineCap: 'butt',
-    })
-    polylines.value.push(newPolyline)
-  })
-}
+// const createPolyline = (
+//   newPolylines: Array<{
+//     path: [naver.maps.LatLng, naver.maps.LatLng]
+//     strokeColor: string
+//     strokeWeight: number
+//   }>
+// ) => {
+//   newPolylines.forEach((polyline) => {
+//     let newPolyline = new naver.maps.Polyline({
+//       map: mapInstance.value,
+//       path: polyline.path,
+//       clickable: false,
+//       strokeColor: polyline.strokeColor,
+//       strokeOpacity: 0.1,
+//       strokeWeight: polyline.strokeWeight,
+//       strokeLineCap: 'butt',
+//     })
+//     polylines.value.push(newPolyline)
+//   })
+// }
 
 watch(
   () => props.center,
@@ -154,14 +131,24 @@ watch(
     }
   }
 )
+// watch(
+//   () => props.polylines,
+//   (polylines) => {
+//     if (polylines) {
+//       createPolyline(polylines)
+//     }
+//   }
+// )
+
 watch(
-  () => props.polylines,
-  (polylines) => {
-    if (polylines) {
-      createPolyline(polylines)
-    }
+  () => mapStore.zoom,
+  (newZoom) => {
+    console.log(newZoom)
+    // 추후 성능 개선 이후 주석해제 예정
+    // mapStore.hideMarkerByZoomLv()
   }
 )
+
 onMounted(async () => {
   await loadNaverMapsSDK()
   mapInstance.value = initMap()
@@ -170,9 +157,8 @@ onMounted(async () => {
     emit('map-click', { lat: e.coord.lat(), lng: e.coord.lng() })
   })
 
-  naver.maps.Event.addListener(mapInstance.value, 'zoom_changed', () => {
-    zoomLv.value = mapInstance.value.getZoom()
-    emit('zoom-changed', zoomLv.value)
+  naver.maps.Event.addListener(mapInstance.value, 'zoom_changed', (zoom: number) => {
+    emit('zoom-changed', zoom)
   })
 
   emit('map-ready', mapInstance.value)

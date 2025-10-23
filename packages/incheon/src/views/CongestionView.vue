@@ -19,9 +19,8 @@ const route = useRoute()
 // markerData
 const inputMarkerData = () => {
   let markers = useMarkerData.init()
-  markers.forEach((marker) => {
-    mapStore.addMarker(marker)
-  })
+  mapStore.markerDatas = markers
+  console.log(mapStore.markerDatas)
 }
 
 const handleMapReady = async (map: naver.maps.Map) => {
@@ -32,6 +31,7 @@ const handleMapReady = async (map: naver.maps.Map) => {
 
 const handleMarkerClick = (marker: naver.maps.Marker) => {
   console.log('마커 클릭', marker)
+  mapStore.setSelectedMarker(marker)
   //to do infowindow open로직 추가될 예정
 }
 
@@ -47,14 +47,14 @@ const handleGateSubmit = (boardingNum: number) => {
 
 // 줌 변경 이벤트
 const handleZoomChanged = (zoomLv: number) => {
-  mapStore.setZoom(zoomLv)
+  mapStore.zoom = zoomLv
 }
 
 watch(
   () => mapStore.boardingGateNum,
   (newNum: number) => {
     useMarkerData.updateBoardingMarker(newNum)
-    mapStore.markers = useMarkerData.markers.value
+    mapStore.markerDatas = useMarkerData.markers.value
   }
 )
 
@@ -70,7 +70,7 @@ onMounted(() => {
     <MapView
       :center="mapStore.center"
       :zoom="mapStore.zoom"
-      :markers="mapStore.markers"
+      :markers="mapStore.markerDatas"
       @map-ready="handleMapReady"
       @marker-click="handleMarkerClick"
       @map-click="handleMapClick"
