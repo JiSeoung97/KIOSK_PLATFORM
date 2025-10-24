@@ -10,7 +10,7 @@ export const useMarkerData = (() => {
     {
       position: { lat: number; lng: number }
       icon?: string
-      title?: string
+      title: 'departure' | 'boarding' | 'element' | 'user' | 'zoomOut'
     }[]
   >([])
   const boardingNum = ref<number | null>(null)

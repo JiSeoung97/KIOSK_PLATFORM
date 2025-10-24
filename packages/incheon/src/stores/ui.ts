@@ -14,6 +14,9 @@ export type SnapPoint = 'peek' | 'half' | 'full'
 // 다국어 타입
 export type LanguageCode = 'ko' | 'en' | 'zh' | 'ja'
 
+// ad type
+export type advertisement = '환전소' | '도시락' | '로밍센터' | '식당가'
+
 /**
  * UI 상태 관리 Store
  * - 모달 표시/숨김 상태 관리
@@ -27,6 +30,9 @@ export const useUiStore = defineStore('ui', () => {
   const isAdModalOpen = ref<boolean>(false)
   const isGateModalOpen = ref<boolean>(false)
   const isTrainCenterModalOpen = ref<boolean>(false)
+
+  // adModal 상태관리
+  const adName = ref<advertisement>()
 
   // 모달 데이터
   const trainCenterKioskNum = ref<number | null>(null)
@@ -233,6 +239,7 @@ export const useUiStore = defineStore('ui', () => {
     isGateModalOpen,
     isTrainCenterModalOpen,
     trainCenterKioskNum,
+    adName,
 
     // State - 바텀시트
     currentSnapPoint,

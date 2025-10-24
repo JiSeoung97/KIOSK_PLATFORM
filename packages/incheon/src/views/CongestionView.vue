@@ -26,7 +26,7 @@ const inputMarkerData = () => {
 const handleMapReady = async (map: naver.maps.Map) => {
   console.log('map 로딩완료!', map)
   mapStore.setMapInstance(map)
-  await inputMarkerData()
+  inputMarkerData()
 }
 
 const handleMarkerClick = (marker: naver.maps.Marker) => {
@@ -52,7 +52,8 @@ const handleZoomChanged = (zoomLv: number) => {
 
 watch(
   () => mapStore.boardingGateNum,
-  (newNum: number) => {
+  (newNum) => {
+    if (!newNum) return
     useMarkerData.updateBoardingMarker(newNum)
     mapStore.markerDatas = useMarkerData.markers.value
   }
@@ -86,12 +87,12 @@ onMounted(() => {
     @submit="handleGateSubmit"
   />
 
-  <AdModal v-if="uiStore.isAdModalOpen" @close="uiStore.closeAdModal" />
+  <AdModal v-if="uiStore.isAdModalOpen" @close="uiStore.closeAdModal" :name="uiStore.adName!" />
 
   <TrainCenterModal
     v-if="uiStore.isTrainCenterModalOpen"
     @close="uiStore.closeTrainCenterModal"
-    :kiosk="uiStore.trainCenterKioskNum"
+    :kiosk="uiStore.trainCenterKioskNum!"
   />
 </template>
 

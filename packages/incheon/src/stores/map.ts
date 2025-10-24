@@ -3,11 +3,9 @@ import { computed, ref } from 'vue'
 
 // 마커 데이터 인터페이스
 export interface MarkerData {
-  id: string
   position: { lat: number; lng: number }
-  type: 'departure' | 'boarding' | 'element' | 'user'
+  title: 'departure' | 'boarding' | 'element' | 'user' | 'zoomOut'
   icon?: string
-  title?: string
 }
 
 // 인포윈도우 데이터 인터페이스
@@ -133,49 +131,23 @@ export const useMapStore = defineStore('map', () => {
     selectedMarker.value = null
   }
 
-  function clearMarkersByType(title: string): void {
-    const zoom = this.zoom
-
+  function hideMarkerByZoomLv(): void {
     // 한 번에 처리
     requestAnimationFrame(() => {
-      this.markers.forEach((marker) => {
+      markers.value.forEach((marker) => {
         const title = marker.getTitle()
 
         // 조건 간소화
         const shouldShow =
-          (title === 'zoomOut' && zoom < 17) ||
-          (title === 'departure' && zoom >= 17) ||
-          (title === 'element' && zoom >= 18) ||
+          (title === 'zoomOut' && zoom.value < 17) ||
+          (title === 'departure' && zoom.value >= 17) ||
+          (title === 'element' && zoom.value >= 18) ||
           title === 'boarding'
 
-        marker.setMap(shouldShow ? this.mapInstance : null)
+        marker.setMap(shouldShow ? mapInstance.value : null)
       })
     })
   }
-  function hideMarkerByZoomLv(): void {
-    if (zoom.value < 18) {
-      departures.value.forEach((marker) => {
-        marker.setMap(null)
-      })
-      elementMarkers.value.forEach((marker) => {
-        marker.setMap(null)
-      })
-      zoomOutMarkers.value.forEach((marker) => {
-        marker.setMap(mapInstance.value)
-      })
-    } else {
-      departures.value.forEach((marker) => {
-        marker.setMap(mapInstance.value)
-      })
-      elementMarkers.value.forEach((marker) => {
-        marker.setMap(mapInstance.value)
-      })
-      zoomOutMarkers.value.forEach((marker) => {
-        marker.setMap(null)
-      })
-    }
-  }
-
   function setSelectedMarker(markerData: naver.maps.Marker | null): void {
     selectedMarker.value = markerData
   }
@@ -275,7 +247,6 @@ export const useMapStore = defineStore('map', () => {
     setZoom,
     addMarker,
     clearAllMarkers,
-    clearMarkersByType,
     setSelectedMarker,
     getMarkerBytitle,
     addInfoWindow,
