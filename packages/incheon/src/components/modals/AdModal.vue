@@ -22,6 +22,9 @@ const handleCloseModal = () => {
   emit('close')
 }
 
+const handleRecoBtn = () => {
+  window.open('https://test.drarr0cp4471y.amplifyapp.com/incheon_airport')
+}
 onMounted(() => {
   document.body.style.overflow = 'hidden'
 })
@@ -33,18 +36,18 @@ onBeforeUnmount(() => {
 <template>
   <div id="adModal" class="modal-overlay" @click="handleCloseModal">
     <div class="modal-content" @click.stop>
-      <p id="modalClose">
+      <span id="modalClose">
         <div class="modal-close" @click="handleCloseModal">&times;</div>
-      </p>
+      </span>
       <div id="modal-contents">
         <div id="imgBox">
           <img id="modelImg" :src="adModalImg" />
         </div>
         <div id="modalText">
-          <p id="modalTryMeal">대기시간 동안<br>식사 계획이 필요하세요?</p>
+          <p id="modalTryMeal">대기시간 동안 식사 계획이 필요하세요?</p>
           <p id="modalTitle">추천 맛집부터 리뷰 정보를 알려드려요!</p>
         </div>
-        <button id="reco">
+        <button id="reco" @click="handleRecoBtn">
           더 알아보기<img id="arrow-right" loading="lazy" src="@/assets/images/more.svg" />
         </button>
       </div>
