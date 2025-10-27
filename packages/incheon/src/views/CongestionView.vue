@@ -60,7 +60,7 @@ watch(
 )
 
 onMounted(() => {
-  let kioskNum = Number(route.params.kioskNum) | 1
+  let kioskNum = Number(route.params.kioskNum) || 1
   uiStore.openTrainCenterModal(kioskNum)
 })
 </script>
