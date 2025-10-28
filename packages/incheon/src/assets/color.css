@@ -11,7 +11,7 @@
   --congestion-low: #32a1ff; /* 여유 */
   --congestion-medium: #00c73c; /* 보통 */
   --congestion-high: #ff823f; /* 혼잡 */
-  --congestion-veryhigh: #ff5959; /* 매우혼잡 */
+  --congestion-veryHigh: #ff5959; /* 매우혼잡 */
   --congestion-none: #999999; /* 정보없음 */
 
   /* Alert - 경고/알림 */

@@ -87,12 +87,16 @@ onMounted(() => {
     @submit="handleGateSubmit"
   />
 
-  <AdModal v-if="uiStore.isAdModalOpen" @close="uiStore.closeAdModal" :name="uiStore.adName!" />
+  <AdModal
+    v-if="uiStore.isAdModalOpen"
+    @close="uiStore.closeAdModal"
+    :name="uiStore.adName ?? '식당가'"
+  />
 
   <TrainCenterModal
     v-if="uiStore.isTrainCenterModalOpen"
     @close="uiStore.closeTrainCenterModal"
-    :kiosk="uiStore.trainCenterKioskNum!"
+    :kiosk="uiStore.trainCenterKioskNum ?? 1"
   />
 </template>
 

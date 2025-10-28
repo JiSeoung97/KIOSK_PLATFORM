@@ -36,6 +36,18 @@ watch(
   </tr>
 </template>
 <style scoped>
+.congestion.low {
+  border-color: var(--congestion-low);
+}
+.congestion.medium {
+  border-color: var(--congestion-medium);
+}
+.congestion.high {
+  border-color: var(--congestion-high);
+}
+.congestion.veryHigh {
+  border-color: var(--congestion-veryHigh);
+}
 tr {
   width: 100%;
 }

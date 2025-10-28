@@ -30,15 +30,15 @@ onBeforeUnmount(() => {
 })
 </script>
 <template>
-  <div id="trainCenterOverlay" class="modal-overlay" @click="handleCloseModal">
-    <div id="trainCenterModal" class="modal" @click.stop>
-      <div id="trainHeader">
-        <span id="trainMap">출국장지도</span>
-        <div id="trainClose" @click="handleCloseModal">&times;</div>
+  <div class="modal-overlay" @click="handleCloseModal">
+    <div class="modal" @click.stop>
+      <div class="trainHeader">
+        <span class="trainMap">출국장지도</span>
+        <div class="trainClose" @click="handleCloseModal">&times;</div>
       </div>
-      <img id="trainCenterImg" :src="trainCenterImage" />
-      <div id="kioskImg"><img src="@/assets/images/kiosk.svg" />키오스크 화면</div>
-      <div id="kioskFlag">현재 보시는 키오스크 화면 기준, 정면으로 직진하세요</div>
+      <img class="trainCenterImg" :src="trainCenterImage" />
+      <div class="kioskImg"><img src="@/assets/images/kiosk.svg" />키오스크 화면</div>
+      <div class="kioskFlag">현재 보시는 키오스크 화면 기준, 정면으로 직진하세요</div>
     </div>
   </div>
 </template>
@@ -70,23 +70,18 @@ onBeforeUnmount(() => {
   justify-content: center;
   align-items: center;
   width: 20rem;
-  height: 18rem;
+  height: 29rem;
   text-align: center;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
   position: relative;
 }
-#trainCenterModal {
-  height: 29rem;
-  width: 20rem;
-  padding: 0px;
-  top: 3rem;
-}
-#trainCenterImg {
+
+.trainCenterImg {
   width: 100%;
   height: auto;
   object-fit: contain;
 }
-#trainHeader {
+.trainHeader {
   display: flex;
   width: 90%;
   height: 50px;
@@ -97,7 +92,7 @@ onBeforeUnmount(() => {
   padding-top: 20px;
   margin-bottom: auto;
 }
-#trainClose {
+.trainClose {
   height: 30px;
   font-size: 25px;
   position: relative;
@@ -105,16 +100,16 @@ onBeforeUnmount(() => {
   cursor: pointer;
   transition: color 0.2s;
 }
-#trainClose:hover {
+.trainClose:hover {
   color: #333;
 }
-#trainMap {
+.trainMap {
   font-size: 20px;
   font-weight: 600;
   padding-top: 6px;
 }
 
-#kioskFlag {
+.kioskFlag {
   width: 13rem;
   height: 2.8rem;
   display: flex;
@@ -134,11 +129,11 @@ onBeforeUnmount(() => {
   margin-bottom: 20px;
 }
 
-#kioskImg {
+.kioskImg {
   display: flex;
   align-items: center;
 }
-#kioskImg > img {
+.kioskImg > img {
   margin-right: 3px;
 }
 </style>

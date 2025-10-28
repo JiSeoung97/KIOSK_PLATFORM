@@ -36,19 +36,19 @@ onBeforeUnmount(() => {
 <template>
   <div id="adModal" class="modal-overlay" @click="handleCloseModal">
     <div class="modal-content" @click.stop>
-      <span id="modalClose">
+      <span>
         <div class="modal-close" @click="handleCloseModal">&times;</div>
       </span>
-      <div id="modal-contents">
-        <div id="imgBox">
-          <img id="modelImg" :src="adModalImg" />
+      <div class="modal-contents">
+        <div class="imgBox">
+          <img class="modelImg" :src="adModalImg" />
         </div>
-        <div id="modalText">
-          <p id="modalTryMeal">대기시간 동안 식사 계획이 필요하세요?</p>
-          <p id="modalTitle">추천 맛집부터 리뷰 정보를 알려드려요!</p>
+        <div class="modalText">
+          <p class="modalTryMeal">대기시간 동안 식사 계획이 필요하세요?</p>
+          <p class="modalTitle">추천 맛집부터 리뷰 정보를 알려드려요!</p>
         </div>
-        <button id="reco" @click="handleRecoBtn">
-          더 알아보기<img id="arrow-right" loading="lazy" src="@/assets/images/more.svg" />
+        <button class="reco" @click="handleRecoBtn">
+          더 알아보기<img class="arrow-right" loading="lazy" src="@/assets/images/more.svg" />
         </button>
       </div>
     </div>
@@ -93,7 +93,7 @@ onBeforeUnmount(() => {
   padding: 1rem;
   position: relative;
 }
-#imgBox {
+.imgBox {
   display: inline-flex;
   height: 8rem;
   width: 100%;
@@ -101,40 +101,34 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: center;
 }
-#modalTryMeal {
+.modalTryMeal {
   text-align: center;
   margin-bottom: 1rem;
   font-size: 1.25rem;
   font-weight: bold;
 }
-#modalTitle {
+.modalTitle {
   text-align: center;
   margin-bottom: 0.5rem;
   font-size: 1rem;
   font-weight: 600;
   color: var(--bg-black-light);
 }
-#modelImg {
+.modelImg {
   height: 6rem;
   width: 80%;
 }
-#modalClose {
-  padding-top: 5px;
-  padding-right: 5px;
-  display: flex;
-  justify-content: right;
-}
-#modal-contents {
+.modal-contents {
   display: flex;
   flex-direction: column;
   height: 100%;
   align-items: center;
 }
-#modalText {
+.modalText {
   flex: 1;
 }
 
-#reco {
+.reco {
   margin-bottom: 2.5rem;
   margin-top: auto;
   padding-top: 5px;
