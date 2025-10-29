@@ -1,11 +1,35 @@
 <script setup lang="ts">
 import EastWest from './EastWest.vue'
-import { ref } from 'vue'
-
-let departure = ref(['1출국장', '2출국장', '3출국장', '4출국장', '5출국장'])
+import { useCongestionStore } from '@/stores/congestion'
+import { useUiStore } from '@/stores/ui'
+import { onMounted, onUnmounted } from 'vue'
 
 // 추후 현재시간 로직 추가 이후 사용
 // let updateTime = ref<number>()
+
+const congestionStore = useCongestionStore()
+const uiStore = useUiStore()
+
+function handleClickOutside(event: MouseEvent) {
+  const target = event.target as HTMLElement
+
+  // 클릭한 곳이 .congestion 또는 그 내부인지 확인
+  const congestionElement = target.closest('.congestion')
+
+  // .congestion이 아니면 선택 해제
+  if (!congestionElement) {
+    uiStore.clearSelectedGate()
+  }
+}
+
+// onMounted에서 데이터 로드
+onMounted(async () => {
+  await congestionStore.fetchCongestionData()
+  window.addEventListener('click', handleClickOutside, true)
+})
+onUnmounted(() => {
+  window.removeEventListener('click', handleClickOutside, true)
+})
 </script>
 
 <template>
@@ -23,11 +47,21 @@ let departure = ref(['1출국장', '2출국장', '3출국장', '4출국장', '5�
     </table>
   </div>
   <table id="contents" class="congestion-content hidden">
-    <EastWest v-for="value in departure" :departure-name="value"></EastWest>
+    <EastWest
+      v-for="group in congestionStore.departureGroups"
+      :key="group.departureNumber"
+      :departure-name="group.departureName"
+      :east-data="group.east"
+      :west-data="group.west"
+    />
   </table>
 </template>
 <style scoped>
 #contents {
   width: 100%;
+}
+.tabs {
+  border-bottom: 1px solid var(--bg-gray-light);
+  margin-bottom: 3px;
 }
 </style>

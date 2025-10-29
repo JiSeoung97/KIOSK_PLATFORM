@@ -11,24 +11,17 @@ export interface ApiCongestionResponse {
   gateId: string
   occurrtime: string
   terminalid: string
-  waitlength: string
+  waitLength: string
   waitTime: string
   tmp: string
 }
 
-// store에서 사용할 정제된 데이터구조
-export interface CongestionData {
-  gateId: string
-  gateNumber: string
-  terminal: string
-  waitTime: number
-  waitLength: number
-  congestionLevel: 'low' | 'medium' | 'high' | 'veryhigh' | 'unknown'
-  location?: {
-    lat: number
-    lng: number
-  }
-  updatedAt: Date
+// 출국장 그룹핑 데이터구조
+export interface DepartureGroup {
+  departureNumber: string
+  departureName: string
+  east?: CongestionData
+  west?: CongestionData
 }
 
 /**
@@ -72,6 +65,67 @@ export const useCongestionStore = defineStore('congestion', () => {
       if (!congestionData.value) return []
       return congestionData.value.filter((gate) => gate.terminal === terminalId)
     }
+  })
+
+  // 출국장 그룹핑
+  const departureGroups = computed<DepartureGroup[]>(() => {
+    if (!congestionData.value || congestionData.value.length === 0) return []
+
+    const SMART_PASS_GATES = ['DG1_E', 'DG1_W', 'DG2_E']
+    // ✅ SmartPass가 아닌 게이트만 필터링
+    const normalGates = congestionData.value.filter((g) => !SMART_PASS_GATES.includes(g.gateId))
+
+    // ✅ 일반 게이트 중 최소 대기시간
+    const minWaitTime =
+      normalGates.length > 0 ? Math.min(...normalGates.map((g) => g.waitTime)) : Infinity
+
+    // ✅ 최소 대기시간을 가진 게이트들 (타이브레이커 대상)
+    const minWaitTimeGates = normalGates.filter((g) => g.waitTime === minWaitTime)
+
+    // ✅ 그 중 최소 대기인원 (타이브레이커)
+    const minWaitLength =
+      minWaitTimeGates.length > 0
+        ? Math.min(...minWaitTimeGates.map((g) => g.waitLength))
+        : Infinity
+    console.log(minWaitLength)
+    const groups = new Map<string, DepartureGroup>()
+
+    congestionData.value.forEach((gate) => {
+      const match = gate.gateId.match(/DG(\d+)_([EW])/)
+      if (!match) return
+
+      const number = match[1]
+      const direction = match[2]
+
+      // 그룹 생성
+      if (!groups.has(number)) {
+        groups.set(number, {
+          departureNumber: number,
+          departureName: `${number}출국장`,
+        })
+      }
+
+      const isSmartPass = SMART_PASS_GATES.includes(gate.gateId)
+      // ✅ Best & SmartPass 플래그 추가
+      const gateWithFlags: CongestionData = {
+        ...gate,
+        isSmartPass: SMART_PASS_GATES.includes(gate.gateId),
+        isBest: !isSmartPass && gate.waitTime === minWaitTime && gate.waitLength === minWaitLength,
+      }
+
+      // ✅ gateWithFlags 사용
+      const group = groups.get(number)!
+      if (direction === 'E') {
+        group.east = gateWithFlags
+      } else {
+        group.west = gateWithFlags
+      }
+    })
+
+    // 번호순 정렬
+    return Array.from(groups.values()).sort(
+      (a, b) => Number(a.departureNumber) - Number(b.departureNumber)
+    )
   })
 
   /**
@@ -161,7 +215,7 @@ export const useCongestionStore = defineStore('congestion', () => {
   function parseApiResponse(apiData: ApiCongestionResponse[]): CongestionData[] {
     return apiData.map((item) => {
       const waitTime = Number(item.waitTime) || 0
-      const waitLength = Number(item.waitlength) || 0
+      const waitLength = Number(item.waitLength) || 0
 
       // gateId 파싱: "DG1_E" → "1출국장 동편"
       const gateNumber = parseGateId(item.gateId)
@@ -180,6 +234,8 @@ export const useCongestionStore = defineStore('congestion', () => {
         waitLength,
         congestionLevel,
         updatedAt,
+        isBest: false,
+        isSmartPass: false,
         // location은 나중에 mock-data.js와 매핑 시 추가 가능
       }
     })
@@ -245,6 +301,7 @@ export const useCongestionStore = defineStore('congestion', () => {
     isCacheValid,
     sortedByLevel,
     totalGateCount,
+    departureGroups,
 
     // Actions
     fetchCongestionData,

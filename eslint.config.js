@@ -33,6 +33,7 @@ export default [
       'no-undef': 'warn',
       'no-console': 'off',
       'no-debugger': 'off',
+      'no-undef': 'off',
     },
   },
   {

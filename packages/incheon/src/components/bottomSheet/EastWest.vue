@@ -1,52 +1,104 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { useUiStore } from '@/stores/ui'
 
-let props = defineProps({
-  departureName: {
-    type: String,
-  },
-  congestionLevel: {
-    type: String,
-  },
-  congestion: {
-    type: Number,
-  },
-  smartPass: {
-    type: Boolean,
-  },
-})
-let departureName = ref(props.departureName)
-let congestion = ref(props.congestion)
+let props = defineProps<{
+  departureName: string
+  eastData?: CongestionData
+  westData?: CongestionData
+}>()
 
-watch(
-  () => props.congestion,
-  (newCongestion) => {
-    congestion.value = newCongestion
-  }
-)
+const uiStore = useUiStore()
+
+// 클릭 이벤트 emit
+function handleClick(direction: 'east' | 'west') {
+  uiStore.selectGate({
+    departureNumber: props.departureName,
+    direction,
+  })
+}
 </script>
 
 <template>
   <tr>
-    <th class="departureName">{{ departureName }}</th>
-    <th class="eastWest skeleton">
-      <div class="congestion {{ props.congestionLevel }}"></div>
+    <th class="departureName">{{ props.departureName }}</th>
+
+    <!-- 서편 -->
+    <th class="eastWest" :class="{ skeleton: !westData }">
+      <div v-if="westData?.isSmartPass" class="smartPass">Only SmartPass</div>
+      <div v-if="westData?.isBest" class="like-icon">
+        <img src="@/assets/images/like_icon.svg" /><span>Best</span>
+      </div>
+      <div
+        v-if="westData"
+        class="congestion"
+        :class="{
+          [westData.congestionLevel]: uiStore.isGateSelected(props.departureName, 'west'),
+        }"
+        @click="handleClick('west')"
+      >
+        <span class="">서편</span>
+        <span class="wait-time" :class="westData.congestionLevel">{{ westData.waitTime }}분</span>
+      </div>
     </th>
-    <th class="eastWest skeleton"><div class="congestion {{ props.congestionLevel }}"></div></th>
+
+    <!-- 동편 -->
+    <th class="eastWest" :class="{ skeleton: !eastData }">
+      <div v-if="eastData?.isSmartPass" class="smartPass">Only SmartPass</div>
+      <div v-if="eastData?.isBest" class="like-icon">
+        <img src="@/assets/images/like_icon.svg" /><span>Best</span>
+      </div>
+      <div
+        v-if="eastData"
+        class="congestion"
+        :class="{
+          [eastData.congestionLevel]: uiStore.isGateSelected(props.departureName, 'east'),
+        }"
+        @click="handleClick('east')"
+      >
+        <span>동편</span>
+        <span class="wait-time" :class="eastData.congestionLevel">{{ eastData.waitTime }}분</span>
+      </div>
+    </th>
   </tr>
 </template>
 <style scoped>
-.congestion.low {
+.congestion {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--bg-gray-light);
+  border-radius: 0.5rem;
+  height: 100%;
+}
+.congestion > span {
+  display: flex;
+  flex: 1;
+  width: 50%;
+}
+.congestion > span:first-child {
+  justify-content: end;
+  color: var(--bg-black);
+  font-weight: 400;
+  font-size: 13px;
+  padding-right: 3px;
+}
+
+.low {
   border-color: var(--congestion-low);
+  color: var(--congestion-low);
 }
-.congestion.medium {
+.medium {
   border-color: var(--congestion-medium);
+  color: var(--congestion-medium);
 }
-.congestion.high {
+.high {
   border-color: var(--congestion-high);
+  color: var(--congestion-high);
 }
-.congestion.veryHigh {
+.veryHigh {
   border-color: var(--congestion-veryHigh);
+  color: var(--congestion-veryHigh);
 }
 tr {
   width: 100%;
@@ -57,5 +109,53 @@ tr {
 .eastWest {
   height: 2.75rem;
   width: 35%;
+  text-align: center;
+  position: relative;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+.like-icon {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 11px;
+  height: 1rem;
+  width: 2.8rem;
+  color: #fff;
+  background-color: #32a1ff;
+  position: absolute;
+  top: -0.3rem;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 0.5rem;
+}
+.like-icon > img {
+  height: 0.5rem;
+  width: 0.5rem;
+  margin-right: 2px;
+  border-radius: 50%;
+}
+.like-icon > span {
+  font-size: 11px;
+  text-align: center;
+  font-family: 'Pretendard Variable';
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 500;
+}
+.smartPass {
+  display: flex;
+  width: 5rem;
+  position: absolute;
+  top: -0.3rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.6rem;
+  justify-content: center;
+  align-items: center;
+  background-color: #ff602a;
+  color: #fff;
+  border-radius: 4px 4px 0 0;
+  height: 0.9rem;
 }
 </style>

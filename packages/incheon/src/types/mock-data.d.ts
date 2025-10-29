@@ -23,5 +23,20 @@ declare global {
     floorInfo: string
     description: string
   }
+  interface CongestionData {
+    gateId: string
+    gateNumber: string
+    terminal: string
+    waitTime: number
+    waitLength: number
+    congestionLevel: 'low' | 'medium' | 'high' | 'veryhigh' | 'unknown'
+    location?: {
+      lat: number
+      lng: number
+    }
+    updatedAt: Date
+    isBest: boolean
+    isSmartPass: boolean
+  }
 }
 export {}

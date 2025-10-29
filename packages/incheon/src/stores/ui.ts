@@ -34,6 +34,12 @@ export const useUiStore = defineStore('ui', () => {
   // adModal 상태관리
   const adName = ref<advertisement>()
 
+  // bottomSheet eastWest component 상태관리
+  const selectedGate = ref<{
+    departureNumber: string
+    direction: 'east' | 'west'
+  } | null>(null)
+
   // 모달 데이터
   const trainCenterKioskNum = ref<number | null>(null)
 
@@ -220,6 +226,32 @@ export const useUiStore = defineStore('ui', () => {
     loadingMessage.value = ''
   }
 
+  function selectGate(gate: { departureNumber: string; direction: 'east' | 'west' }) {
+    // 같은 게이트를 다시 선택하면 해제
+    if (
+      selectedGate.value?.departureNumber === gate.departureNumber &&
+      selectedGate.value?.direction === gate.direction
+    ) {
+      selectedGate.value = null
+    } else {
+      selectedGate.value = gate
+    }
+  }
+
+  // ✅ 게이트 선택 해제
+  function clearSelectedGate() {
+    selectedGate.value = null
+  }
+
+  // ✅ 특정 게이트가 선택되었는지 확인
+  function isGateSelected(departureNumber: string, direction: 'east' | 'west'): boolean {
+    if (!selectedGate.value) return false
+    return (
+      selectedGate.value.departureNumber === departureNumber &&
+      selectedGate.value.direction === direction
+    )
+  }
+
   // Actions - 초기화
 
   /**
@@ -240,6 +272,7 @@ export const useUiStore = defineStore('ui', () => {
     isTrainCenterModalOpen,
     trainCenterKioskNum,
     adName,
+    selectedGate,
 
     // State - 바텀시트
     currentSnapPoint,
@@ -272,6 +305,9 @@ export const useUiStore = defineStore('ui', () => {
     setBottomSheetDragging,
     collapseBottomSheet,
     expandBottomSheet,
+    selectGate,
+    clearSelectedGate,
+    isGateSelected,
 
     // Actions - 다국어
     setLanguage,
