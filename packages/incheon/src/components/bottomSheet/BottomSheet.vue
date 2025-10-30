@@ -2,11 +2,18 @@
 import CongestionTable from './CongestionTable.vue'
 import MenuTabs from './MenuTabs.vue'
 import { ref } from 'vue'
+import { useUiStore } from '@/stores/ui'
+import { useMapStore } from '@/stores/map'
 
 const activeTab = ref<string>('congestion')
+const uiStore = useUiStore()
+const mapStore = useMapStore()
 
 const handleActiveTab = (active: string) => {
   activeTab.value = active
+  if (active == 'duration' && mapStore.boardingGateNums != null) {
+    uiStore.openGateModal()
+  }
 }
 </script>
 <template>

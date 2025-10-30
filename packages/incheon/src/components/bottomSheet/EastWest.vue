@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useUiStore } from '@/stores/ui'
 
-let props = defineProps<{
+const props = defineProps<{
   departureName: string
   eastData?: CongestionData
   westData?: CongestionData
@@ -96,7 +96,7 @@ function handleClick(direction: 'east' | 'west') {
   border-color: var(--congestion-high);
   color: var(--congestion-high);
 }
-.veryHigh {
+.veryhigh {
   border-color: var(--congestion-veryHigh);
   color: var(--congestion-veryHigh);
 }
@@ -121,8 +121,8 @@ tr {
   font-size: 11px;
   height: 1rem;
   width: 2.8rem;
-  color: #fff;
-  background-color: #32a1ff;
+  color: var(--bg-white);
+  background-color: var(--primary);
   position: absolute;
   top: -0.3rem;
   left: 50%;
@@ -153,8 +153,8 @@ tr {
   font-size: 0.6rem;
   justify-content: center;
   align-items: center;
-  background-color: #ff602a;
-  color: #fff;
+  background-color: var(--bg-orange);
+  color: var(--bg-white);
   border-radius: 4px 4px 0 0;
   height: 0.9rem;
 }

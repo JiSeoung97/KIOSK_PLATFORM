@@ -67,27 +67,40 @@ export const useCongestionStore = defineStore('congestion', () => {
     }
   })
 
-  // 출국장 그룹핑
-  const departureGroups = computed<DepartureGroup[]>(() => {
+  // ✅ SmartPass가 아닌 게이트만 필터링
+  const filterSmartPass = computed<CongestionData[]>(() => {
     if (!congestionData.value || congestionData.value.length === 0) return []
-
     const SMART_PASS_GATES = ['DG1_E', 'DG1_W', 'DG2_E']
     // ✅ SmartPass가 아닌 게이트만 필터링
     const normalGates = congestionData.value.filter((g) => !SMART_PASS_GATES.includes(g.gateId))
+    return normalGates
+  })
 
-    // ✅ 일반 게이트 중 최소 대기시간
+  const minWaitTime = computed<number>(() => {
+    const normalGates = filterSmartPass.value
     const minWaitTime =
       normalGates.length > 0 ? Math.min(...normalGates.map((g) => g.waitTime)) : Infinity
+    return minWaitTime
+  })
 
-    // ✅ 최소 대기시간을 가진 게이트들 (타이브레이커 대상)
-    const minWaitTimeGates = normalGates.filter((g) => g.waitTime === minWaitTime)
-
-    // ✅ 그 중 최소 대기인원 (타이브레이커)
+  const minWaitLength = computed<number>(() => {
+    const normalGates = filterSmartPass.value
+    const minWaitTimeGates = normalGates.filter((g) => g.waitTime === minWaitTime.value)
     const minWaitLength =
       minWaitTimeGates.length > 0
         ? Math.min(...minWaitTimeGates.map((g) => g.waitLength))
         : Infinity
-    console.log(minWaitLength)
+    return minWaitLength
+  })
+
+  // 출국장 그룹핑
+  const departureGroups = computed<DepartureGroup[]>(() => {
+    // ✅ 일반 게이트 중 최소 대기시간
+    if (!congestionData.value || congestionData.value.length === 0) return []
+    const SMART_PASS_GATES = ['DG1_E', 'DG1_W', 'DG2_E']
+    // ✅ 최소 대기시간을 가진 게이트들 (타이브레이커 대상)
+
+    // ✅ 그 중 최소 대기인원 (타이브레이커)
     const groups = new Map<string, DepartureGroup>()
 
     congestionData.value.forEach((gate) => {
@@ -110,7 +123,10 @@ export const useCongestionStore = defineStore('congestion', () => {
       const gateWithFlags: CongestionData = {
         ...gate,
         isSmartPass: SMART_PASS_GATES.includes(gate.gateId),
-        isBest: !isSmartPass && gate.waitTime === minWaitTime && gate.waitLength === minWaitLength,
+        isBest:
+          !isSmartPass &&
+          gate.waitTime === minWaitTime.value &&
+          gate.waitLength === minWaitLength.value,
       }
 
       // ✅ gateWithFlags 사용

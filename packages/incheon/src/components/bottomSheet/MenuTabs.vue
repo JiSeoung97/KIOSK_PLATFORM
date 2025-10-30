@@ -1,4 +1,3 @@
-<!-- 추후 개발 예정 -->
 <script lang="ts" setup>
 import { ref } from 'vue'
 

@@ -30,7 +30,6 @@ export default [
       'vue/html-self-closing': 'off',
       'no-unused-vars': 'off',
       '@typescript-eslint/no-unused-vars': 'warn',
-      'no-undef': 'warn',
       'no-console': 'off',
       'no-debugger': 'off',
       'no-undef': 'off',

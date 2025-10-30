@@ -34,12 +34,12 @@ onUnmounted(() => {
 
 <template>
   <div class="tabs">
-    <table>
+    <table class="tab">
       <tbody>
         <tr>
           <th id="congestionEx">
             • 제1여객터미널 혼잡도
-            <span id="questionMark">?</span>
+            <span class="questionMark">?</span>
           </th>
           <th><p id="nTime"></p></th>
         </tr>
@@ -63,5 +63,34 @@ onUnmounted(() => {
 .tabs {
   border-bottom: 1px solid var(--bg-gray-light);
   margin-bottom: 3px;
+}
+.questionMark {
+  display: flex;
+  height: 12px;
+  width: 12px;
+  padding-left: 2.8px;
+  align-items: center;
+  text-align: center;
+  justify-content: center;
+  border-radius: 6px;
+  border: 0.86px solid #808080 !important;
+  font-size: 10.29px;
+}
+.congestionEx {
+  display: flex;
+  justify-content: baseline;
+  align-items: center;
+  font-size: 12px;
+  color: #00000080;
+  font-weight: 500;
+  width: 50%;
+  justify-content: center;
+}
+.tab {
+  display: flex;
+  width: 100%;
+}
+th {
+  flex: 1;
 }
 </style>

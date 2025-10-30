@@ -28,7 +28,7 @@ export const useMapStore = defineStore('map', () => {
   const mapInstance = ref<naver.maps.Map | null>(null)
   const isMapReady = ref<boolean>(false)
 
-  const boardingGateNum = ref<number>()
+  const boardingGateNum = ref<number | null>(null)
   const center = ref<{ lat: number; lng: number }>({
     lat: 37.4484,
     lng: 126.451593,
@@ -67,6 +67,9 @@ export const useMapStore = defineStore('map', () => {
 
   const allMarkers = computed<naver.maps.Marker[]>(() => {
     return [...markers.value, ...boardingMarkers.value, ...elementMarkers.value]
+  })
+  const boardingGateNums = computed<number | null>(() => {
+    return boardingGateNum.value
   })
 
   // Actions
@@ -240,6 +243,7 @@ export const useMapStore = defineStore('map', () => {
     currentZoomLevel,
     isZoomedIn,
     allMarkers,
+    boardingGateNums,
 
     // Actions
     setMapInstance,
