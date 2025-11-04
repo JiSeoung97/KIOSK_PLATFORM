@@ -20,17 +20,14 @@ const route = useRoute()
 const inputMarkerData = () => {
   let markers = useMarkerData.init()
   mapStore.markerDatas = markers
-  console.log(mapStore.markerDatas)
 }
 
 const handleMapReady = async (map: naver.maps.Map) => {
-  console.log('map 로딩완료!', map)
   mapStore.setMapInstance(map)
   inputMarkerData()
 }
 
 const handleMarkerClick = (marker: naver.maps.Marker) => {
-  console.log('마커 클릭', marker)
   mapStore.setSelectedMarker(marker)
   //to do infowindow open로직 추가될 예정
 }

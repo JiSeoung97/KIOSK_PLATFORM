@@ -5,6 +5,7 @@ import { ref, computed } from 'vue'
 export interface Coordinate {
   lat: number
   lng: number
+  acurracy?: number
 }
 
 // 경로 포인트 인터페이스

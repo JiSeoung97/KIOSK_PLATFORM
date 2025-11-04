@@ -34,17 +34,11 @@ onUnmounted(() => {
 
 <template>
   <div class="tabs">
-    <table class="tab">
-      <tbody>
-        <tr>
-          <th id="congestionEx">
-            • 제1여객터미널 혼잡도
-            <span class="questionMark">?</span>
-          </th>
-          <th><p id="nTime"></p></th>
-        </tr>
-      </tbody>
-    </table>
+    <div class="congestionEx">
+      • 제1여객터미널 혼잡도
+      <span class="questionMark">?</span>
+    </div>
+    <div class="nTime"><p></p></div>
   </div>
   <table id="contents" class="congestion-content hidden">
     <EastWest
@@ -57,40 +51,43 @@ onUnmounted(() => {
   </table>
 </template>
 <style scoped>
-#contents {
+.congestion-content {
   width: 100%;
 }
 .tabs {
+  display: flex;
+  height: 2vh;
   border-bottom: 1px solid var(--bg-gray-light);
+  margin-top: 3px;
   margin-bottom: 3px;
 }
 .questionMark {
   display: flex;
   height: 12px;
   width: 12px;
-  padding-left: 2.8px;
   align-items: center;
   text-align: center;
   justify-content: center;
   border-radius: 6px;
-  border: 0.86px solid #808080 !important;
+  border: 0.86px solid #808080;
   font-size: 10.29px;
+  margin-left: 3px;
 }
 .congestionEx {
   display: flex;
-  justify-content: baseline;
   align-items: center;
   font-size: 12px;
   color: #00000080;
   font-weight: 500;
   width: 50%;
-  justify-content: center;
+  padding-left: 10px;
+  flex: 1;
+}
+.nTime {
+  flex: 1;
 }
 .tab {
   display: flex;
   width: 100%;
-}
-th {
-  flex: 1;
 }
 </style>

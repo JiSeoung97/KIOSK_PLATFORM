@@ -15,31 +15,32 @@ const handleTabClick = (menu: string) => {
 }
 </script>
 <template>
-  <table id="menu" class="peek">
-    <tbody>
-      <tr>
-        <th :class="isActive ? 'menuBtn select' : 'menuBtn'" @click="handleTabClick('congestion')">
-          출국장 혼잡도
-        </th>
-        <th :class="!isActive ? 'menuBtn select' : 'menuBtn'" @click="handleTabClick('duration')">
-          예상 소요 시간
-        </th>
-      </tr>
-    </tbody>
-  </table>
+  <div class="menu">
+    <div :class="isActive ? 'menuBtn select' : 'menuBtn'" @click="handleTabClick('congestion')">
+      출국장 혼잡도
+    </div>
+    <div :class="!isActive ? 'menuBtn select' : 'menuBtn'" @click="handleTabClick('duration')">
+      예상 소요 시간
+    </div>
+  </div>
 </template>
 <style scoped>
-#menu {
+.menu {
   width: 100%;
+  display: flex;
+  flex-direction: row;
   text-align: center;
   min-height: 6vh;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
 }
 .menuBtn {
-  height: 100%;
+  display: flex;
+  height: auto;
   align-items: center;
   justify-content: center;
   font-size: 0.9rem;
   cursor: pointer;
+  font-weight: bold;
 }
 .menuBtn:nth-child(1),
 .menuBtn:nth-child(2) {

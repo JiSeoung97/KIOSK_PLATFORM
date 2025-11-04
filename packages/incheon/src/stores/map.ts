@@ -71,7 +71,9 @@ export const useMapStore = defineStore('map', () => {
   const boardingGateNums = computed<number | null>(() => {
     return boardingGateNum.value
   })
-
+  const isBoardingGate = computed<boolean>(() => {
+    return boardingGateNum.value !== null
+  })
   // Actions
   function setMapInstance(map: naver.maps.Map): void {
     mapInstance.value = map
@@ -237,6 +239,7 @@ export const useMapStore = defineStore('map', () => {
     markerDatas,
     zoomOutMarkers,
     departures,
+    isBoardingGate,
 
     // Getters
     isInitialized,

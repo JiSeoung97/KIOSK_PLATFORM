@@ -2,6 +2,7 @@
 // @ts-ignore
 import mockData from '@/mock/mock-data.js'
 import { ref } from 'vue'
+
 export const useMarkerData = (() => {
   let departures: Area[]
   let elements: Element[]
