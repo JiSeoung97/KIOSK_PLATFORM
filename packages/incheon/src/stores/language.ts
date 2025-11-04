@@ -1,13 +1,18 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
+import { languageData } from '@/mock/language'
 
-export type Language = 'ko' | 'en' | 'zh' | 'ja' | null
+export type Language = 'ko' | 'en' | 'zh' | 'ja'
 
 export const useLanguageStore = defineStore('language', () => {
   // 상태
   const language = ref<Language>('ko')
 
   const langArray = ref<Language[]>(['ko', 'en', 'zh', 'ja'])
+
+  const languageDatas = computed(() => {
+    return languageData[language.value]
+  })
 
   // method
 
@@ -23,6 +28,9 @@ export const useLanguageStore = defineStore('language', () => {
     // 상태
     language,
     langArray,
+
+    // 언어설정
+    languageDatas,
 
     //method
     setlangArray,

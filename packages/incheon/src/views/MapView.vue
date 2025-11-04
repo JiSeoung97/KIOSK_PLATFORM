@@ -4,20 +4,11 @@ import { loadNaverMapsSDK } from '@/plugins/naverMaps'
 import { useMapStore } from '@/stores/map'
 import { Language, useLanguageStore } from '@/stores/language'
 import { useUiStore } from '@/stores/ui'
+import { useMarkerData } from '@/composables/useMarkerData'
 
 const props = defineProps<{
   center: { lat: number; lng: number }
   zoom: number
-  markers?: Array<{
-    position: { lat: number; lng: number }
-    icon?: string
-    title?: string
-  }>
-  polylines?: Array<{
-    path: [naver.maps.LatLng, naver.maps.LatLng]
-    strokeColor: string
-    strokeWeight: number
-  }>
 }>()
 
 const emit = defineEmits<{
@@ -32,7 +23,6 @@ const mapStore = useMapStore()
 const languageStore = useLanguageStore()
 const uiStore = useUiStore()
 
-const mapListener = ref<naver.maps.MapEventListener[]>([])
 const mapInstance = ref<naver.maps.Map | null>(null)
 
 // language
@@ -62,36 +52,6 @@ const initMap = () => {
   return new naver.maps.Map('map', mapOptions)
 }
 
-// 마커 생성
-const createMarker = (
-  markerInfos: Array<{
-    position: { lat: number; lng: number }
-    icon?: string
-    title?: string
-  }>
-) => {
-  markerInfos?.forEach((markerInfo) => {
-    const marker = new naver.maps.Marker({
-      position: new naver.maps.LatLng(markerInfo.position.lat, markerInfo.position.lng),
-      map: mapInstance.value,
-      title: markerInfo.title,
-      icon: {
-        content: markerInfo.icon,
-        size: new naver.maps.Size(27, 35),
-        anchor: new naver.maps.Point(0, 30),
-      },
-    })
-
-    const markerClick = naver.maps.Event.addListener(marker, 'click', () => {
-      emit('marker-click', marker)
-      movePoint(marker.getPosition())
-      mapStore.selectedMarker = marker
-    })
-    mapListener.value.push(markerClick)
-    mapStore.addMarker(marker)
-  })
-}
-
 // 지도 이동
 const movePoint = (newCenter: naver.maps.LatLng) => {
   if (!mapInstance.value) return
@@ -118,11 +78,11 @@ const handleGateModalOpen = () => {
 }
 const handleMoveBoardingGate = () => {
   console.log('moveGate')
-  if (!mapStore.isBoardingGate) {
+  if (!mapStore.isBoardingGate || mapStore.boardingMarker == null) {
     console.log('modalOpen')
     handleGateModalOpen()
   } else {
-    const position = mapStore.boardingMarkers[0].getPosition()
+    const position = mapStore.boardingMarker.getPosition()
     mapStore.center = { lat: position.lat(), lng: position.lng() }
   }
 }
@@ -154,35 +114,24 @@ watch(
     movePoint(new naver.maps.LatLng(newCenter.lat, newCenter.lng))
   }
 )
-watch(
-  () => props.markers,
-  (markerInfos) => {
-    if (markerInfos) {
-      createMarker(markerInfos)
-    }
-  }
-)
-// watch(
-//   () => props.polylines,
-//   (polylines) => {
-//     if (polylines) {
-//       createPolyline(polylines)
-//     }
-//   }
-// )
 
 watch(
   () => mapStore.zoom,
-  (newZoom) => {
-    console.log(newZoom)
-    // 추후 성능 개선 이후 주석해제 예정
-    // mapStore.hideMarkerByZoomLv()
+  (newZoom, oldZoom) => {
+    console.log(newZoom, ', ', oldZoom)
+
+    // 18을 경계로만 실행
+    const crossedBoundary = (oldZoom <= 18 && newZoom > 18) || (oldZoom > 18 && newZoom <= 18)
+
+    if (crossedBoundary) {
+      mapStore.hideMarkerByZoomLv()
+    }
   }
 )
-
 onMounted(async () => {
   await loadNaverMapsSDK()
   mapInstance.value = initMap()
+  useMarkerData.init()
 
   naver.maps.Event.addListener(mapInstance.value, 'click', (e: any) => {
     emit('map-click', { lat: e.coord.lat(), lng: e.coord.lng() })
@@ -196,9 +145,8 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => {
-  mapListener.value.forEach((listener) => {
-    naver.maps.Event.removeListener(listener)
-  })
+  mapStore.clearAllMapListener()
+  mapStore.clearAllMarkers()
   if (mapInstance.value) {
     mapInstance.value.destroy()
     mapInstance.value = null
@@ -209,7 +157,7 @@ onBeforeUnmount(() => {
   <div id="map">
     <div class="custom-box">
       <div class="select-lang" @click="handleSelectLang">
-        {{ languageStore.language }}
+        {{ languageStore.languageDatas[languageStore.language] }}
       </div>
       <div class="boarding-info" @click="handleMoveBoardingGate">출국장</div>
       <div class="boarding-modal-btn" v-if="mapStore.isBoardingGate" @click="handleGateModalOpen">
@@ -220,9 +168,10 @@ onBeforeUnmount(() => {
       <div
         class="map-lang"
         v-for="lang in languageStore.langArray"
+        :key="lang"
         @click="handleSelectLangArray(lang)"
       >
-        {{ lang }}
+        {{ languageStore.languageDatas[lang] }}
       </div>
     </div>
   </div>

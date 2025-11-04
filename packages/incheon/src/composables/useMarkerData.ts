@@ -1,33 +1,34 @@
 // 추후 mock-data 마이그레이션 작업 끝나면 수정 예정 일단 읽어오기는 함.
 // @ts-ignore
 import mockData from '@/mock/mock-data.js'
-import { ref } from 'vue'
+import { useMapStore } from '@/stores/map'
+import { useLanguageStore } from '@/stores/language'
 
 export const useMarkerData = (() => {
   let departures: Area[]
   let elements: Element[]
   let boardingGates: Area[]
-  const markers = ref<
-    {
-      position: { lat: number; lng: number }
-      icon?: string
-      title: 'departure' | 'boarding' | 'element' | 'user' | 'zoomOut'
-    }[]
-  >([])
-  const boardingNum = ref<number | null>(null)
+
+  let mapStore: ReturnType<typeof useMapStore> | null = null
+  let language: ReturnType<typeof useLanguageStore> | null = null
 
   const markerData = () => {
     departures = mockData.buildings[0].areas
     boardingGates = mockData.buildings[1].areas
     elements = mockData.elements.areas
-    boardingNum.value = Number(sessionStorage.getItem('boardingNum'))
+    if (!mapStore) {
+      mapStore = useMapStore()
+    }
+    if (!language) {
+      language = useLanguageStore()
+    }
   }
   const departureMarkerIcon = (index: number) => {
     const departureNum = Math.floor(index / 2) + 1
     if (index % 2 == 0) {
       return (
         '<div class = "markerIcon"style="display:flex ;transform: translateX(-50%);z-index :11;flex-direction:row;align-items: center; justify-content:center;height: 2.5rem;width:auto;margin-top:10px"><span style="display:flex;flex-direction:row;height:2rem;width:2rem;font-size:0.875rem;align-items: center; justify-content:center">' +
-        '서쪽' +
+        language?.languageDatas['west'] +
         '</span>' +
         '<div style="display:flex ;background-color:#fff;padding-top:2px;flex-direction: column;width: 2.6rem; height: 2.6rem;color:#056CFE;align-items: center; justify-content:center;border:0.848px solid #BDBDBD ; border-radius: 50%;font-size:1rem;border-color:#BDBDBD"><img class ="markerImg" src="/src/assets/images/flight_blue.svg" style="height:0.875rem;margin-right:1px;">' +
         departureNum +
@@ -38,7 +39,7 @@ export const useMarkerData = (() => {
         '<div style="display:flex ;flex-direction:row;transform: translateX(-50%);align-items: center;z-index :11; justify-content:cente;margin-top:10px;width:5rem"><div style="display:flex ;background-color:#fff;width: 2.6rem !important; height: 2.6rem;padding-top:2px;flex-direction: column; border-radius: 50%;font-size:1rem;color:;align-items: center;color:#056CFE; justify-content:center;border:0.848px solid #BDBDBD"><img class ="markerImg" src="/src/assets/images/flight_blue.svg" style="height:0.875rem;margin-right:1px">' +
         departureNum +
         '</div><span style="display:flex;flex-direction:row;height:2rem;weight:auto;font-size:0.875rem;align-items: center; justify-content:center">' +
-        '동쪽' +
+        language?.languageDatas['east'] +
         '</span></div>'
       )
     }
@@ -49,7 +50,7 @@ export const useMarkerData = (() => {
       '<div style="display:flex;z-index:1;transform: translateX(-50%);flex-direction: column;align-items: center;justify-content:center "><div style="display:flex ;background-color:#fff;width: 2.5rem; height: 2.5rem;padding-top:2px;flex-direction: column; border-radius: 1.25rem 1.25rem 1.25rem 1.25rem;font-size:1rem;color:;align-items: center;color:#056CFE; justify-content:center;border:0.848px solid #BDBDBD"><img class ="markerImg" src="/src/assets/images/flight_blue.svg" style="height:0.875rem;margin-right:1px">' +
       departureNum +
       '</div><span style="display:flex;flex-direction:row;height:auto;weight:auto;font-size:0.875rem;align-items: center; justify-content:center">' +
-      '출국장' +
+      language?.languageDatas['departurehall'] +
       '</span></div>'
     )
   }
@@ -104,59 +105,100 @@ export const useMarkerData = (() => {
     return icon
   }
 
-  const departureMarker = () => {
-    departures.forEach((departure, index) => {
+  const createMarker = () => {
+    departures.forEach((departure: Area, index: number) => {
       const USE_DEPARTURE = 10 // 현재 사용중인 출국장 수
       if (index < USE_DEPARTURE) {
-        markers.value.push({
-          position: departure.position,
+        const marker = new naver.maps.Marker({
+          position: new naver.maps.LatLng(departure.position.lat, departure.position.lng),
+          map: null,
           title: 'departure',
-          icon: departureMarkerIcon(index),
+          icon: {
+            content: departureMarkerIcon(index),
+            size: new naver.maps.Size(27, 35),
+            anchor: new naver.maps.Point(0, 30),
+          },
         })
+        const markerClick = naver.maps.Event.addListener(marker, 'click', () => {
+          if (mapStore) {
+            const position = { lat: marker.getPosition().lat(), lng: marker.getPosition().lng() }
+            mapStore.center = position
+            mapStore.selectedMarker = marker
+          }
+        })
+        mapStore?.mapListener.push(markerClick)
+        mapStore?.departures.push(marker)
         if (index % 2 == 0) {
-          markers.value.push({
-            position: calculateMidPoint(departures[index].position, departures[index + 1].position),
+          const position = calculateMidPoint(
+            departures[index].position,
+            departures[index + 1].position
+          )
+          const marker = new naver.maps.Marker({
+            position: new naver.maps.LatLng(position.lat, position.lng),
+            map: mapStore?.mapInstance,
             title: 'zoomOut',
-            icon: zoomOutIcon(index),
+            icon: {
+              content: zoomOutIcon(index),
+              size: new naver.maps.Size(27, 35),
+              anchor: new naver.maps.Point(0, 30),
+            },
           })
+          mapStore?.zoomOutMarkers.push(marker)
+        }
+      }
+    })
+  }
+  const createElementMarker = () => {
+    elements.forEach((element: Element) => {
+      const marker = new naver.maps.Marker({
+        position: new naver.maps.LatLng(element.position.lat, element.position.lng),
+        map: null,
+        title: 'zoomOut',
+        icon: {
+          content: elementIcon(element),
+          size: new naver.maps.Size(27, 35),
+          anchor: new naver.maps.Point(0, 30),
+        },
+      })
+      mapStore?.zoomOutMarkers.push(marker)
+    })
+  }
+
+  const createBoardingMarker = () => {
+    if (mapStore?.boardingGateNum == null) return
+
+    boardingGates.forEach((boardingGate) => {
+      if (boardingGate.name == `탑승게이트${mapStore?.boardingGateNum}`) {
+        const marker = new naver.maps.Marker({
+          position: new naver.maps.LatLng(boardingGate.position.lat, boardingGate.position.lng),
+          map: mapStore?.mapInstance,
+          title: 'boardingGate',
+          icon: {
+            content:
+              '<div style="font-size:0.7rem;display:flex ;transform: translateX(-50%);justify-content:center;align-items:center;width:auto;flex-direction:column;margin-top:10px"><div class = "boarding-icon" style="display: flex;font-size:1.25rem;font-weight:bold;padding-top:0.3125rem;flex-direction:column;height:2rem;width:2.5rem; border-radius: 0.5rem 0.5rem 0.2rem 0.2rem;border: 1px solid #BDBDBD; background-color:#fff;color:#056CFE;justify-content:center;align-items:center;"><p style="font-size:0.4rem;font-weight:semibold">GATE<p>' +
+              mapStore?.boardingGateNum +
+              '</div><span style ="display:flex;width:100%;text-align:center;justify-content:center;align-items:center;">' +
+              language?.languageDatas['boardingGate'] +
+              mapStore?.boardingGateNum +
+              '</span></div>',
+            size: new naver.maps.Size(27, 35),
+            anchor: new naver.maps.Point(0, 30),
+          },
+        })
+        if (mapStore) {
+          mapStore.boardingMarker = marker
         }
       }
     })
   }
 
-  const boardingMarker = () => {
-    boardingGates.forEach((boardingGate) => {
-      if (boardingGate.name == `탑승게이트${boardingNum.value}`)
-        markers.value.push({
-          position: boardingGate.position,
-          title: 'boarding',
-          icon: '<div style="display:flex;width:24px; height:24px; border:1px solid #ffffff; background-color: #056CFE;justify-content:center;align-items:center; border-radius:50%; font-size:12px;color: #FFFFFF">G</div>',
-        })
-    })
-  }
-
-  const elementMarker = () => {
-    elements.forEach((element) => {
-      markers.value.push({
-        position: element.position,
-        title: 'element',
-        icon: elementIcon(element),
-      })
-    })
-  }
-  // 외부에서 boardingNum이 수정되면 boardingMarker생성
-  const updateBoardingMarker = (num: number) => {
-    boardingNum.value = num
-    markers.value = markers.value.filter((m) => m.title !== 'boarding')
-    boardingMarker()
-  }
   const init = () => {
-    markers.value = []
     markerData()
-    departureMarker()
-    boardingMarker()
-    elementMarker()
-    return markers.value
+    mapStore?.clearAllMapListener()
+    mapStore?.clearAllMarkers()
+    createMarker()
+    createElementMarker()
+    createBoardingMarker()
   }
-  return { markers, init, updateBoardingMarker }
+  return { init, createBoardingMarker }
 })()

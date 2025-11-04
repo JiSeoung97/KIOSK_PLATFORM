@@ -29,6 +29,7 @@ const isValidGateNum = (num: number | undefined): boolean => {
 const handleGateSubmit = () => {
   if (isValidGateNum(boardingGateNum.value)) {
     emit('submit', boardingGateNum.value!)
+    sessionStorage.setItem('boardingNum', boardingGateNum.value + '')
     handleCloseModal()
   } else {
     alert('유효하지 않은 탑승구 번호입니다.')

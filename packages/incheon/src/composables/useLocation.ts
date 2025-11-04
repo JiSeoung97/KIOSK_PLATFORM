@@ -76,7 +76,7 @@ export function useLocation() {
     let totalWeight = 0
     let weightedLat = 0
     let weightedLng = 0
-    let weights: number[] = []
+    const weights: number[] = []
 
     console.log('⚖️ 가중평균 계산 시작')
 
@@ -131,7 +131,7 @@ export function useLocation() {
   }
 
   const getCurrentPosition = async (): Promise<location | null> => {
-    let measurements: location[] = []
+    const measurements: location[] = []
 
     // lastLocation이 있으면 활용
     if (lastLocation.value && watchId.value) {

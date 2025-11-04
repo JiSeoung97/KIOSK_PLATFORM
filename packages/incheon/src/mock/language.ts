@@ -1,4 +1,4 @@
-const languageData = {
+export const languageData = {
   ko: {
     terminal: '제1여객터미널',
     update: '업데이트',
@@ -375,4 +375,3 @@ const languageData = {
     smartPass: 'Only SmartPass',
   },
 }
-export default languageData

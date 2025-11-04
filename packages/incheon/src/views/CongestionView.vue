@@ -4,8 +4,7 @@ import BottomSheet from '@/components/bottomSheet/BottomSheet.vue'
 import AdModal from '@/components/modals/AdModal.vue'
 import GateModal from '@/components/modals/GateModal.vue'
 import TrainCenterModal from '@/components/modals/TrainCenterModal.vue'
-import { watch, onMounted } from 'vue'
-import { useMarkerData } from '@/composables/useMarkerData'
+import { onMounted } from 'vue'
 import { useUiStore } from '@/stores/ui'
 import { useMapStore } from '@/stores/map'
 import { useRoute } from 'vue-router'
@@ -16,15 +15,9 @@ const mapStore = useMapStore()
 
 // route
 const route = useRoute()
-// markerData
-const inputMarkerData = () => {
-  let markers = useMarkerData.init()
-  mapStore.markerDatas = markers
-}
 
 const handleMapReady = async (map: naver.maps.Map) => {
   mapStore.setMapInstance(map)
-  inputMarkerData()
 }
 
 const handleMarkerClick = (marker: naver.maps.Marker) => {
@@ -47,15 +40,6 @@ const handleZoomChanged = (zoomLv: number) => {
   mapStore.zoom = zoomLv
 }
 
-watch(
-  () => mapStore.boardingGateNum,
-  (newNum) => {
-    if (!newNum) return
-    useMarkerData.updateBoardingMarker(newNum)
-    mapStore.markerDatas = useMarkerData.markers.value
-  }
-)
-
 onMounted(() => {
   let kioskNum = Number(route.params.kioskNum) || 1
   uiStore.openTrainCenterModal(kioskNum)
@@ -68,7 +52,6 @@ onMounted(() => {
     <MapView
       :center="mapStore.center"
       :zoom="mapStore.zoom"
-      :markers="mapStore.markerDatas"
       @map-ready="handleMapReady"
       @marker-click="handleMarkerClick"
       @map-click="handleMapClick"

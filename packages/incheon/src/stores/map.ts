@@ -26,6 +26,7 @@ export interface InfoWindowData {
 
 export const useMapStore = defineStore('map', () => {
   const mapInstance = ref<naver.maps.Map | null>(null)
+  const mapListener = ref<naver.maps.MapEventListener[]>([])
   const isMapReady = ref<boolean>(false)
 
   const boardingGateNum = ref<number | null>(null)
@@ -40,7 +41,7 @@ export const useMapStore = defineStore('map', () => {
   const markerDatas = ref<MarkerData[]>([])
   const markers = ref<naver.maps.Marker[]>([])
   const departures = ref<naver.maps.Marker[]>([])
-  const boardingMarkers = ref<naver.maps.Marker[]>([])
+  const boardingMarker = ref<naver.maps.Marker | null>(null)
   const elementMarkers = ref<naver.maps.Marker[]>([])
   const zoomOutMarkers = ref<naver.maps.Marker[]>([])
   const userMarker = ref<naver.maps.Marker | null>(null)
@@ -66,7 +67,10 @@ export const useMapStore = defineStore('map', () => {
   })
 
   const allMarkers = computed<naver.maps.Marker[]>(() => {
-    return [...markers.value, ...boardingMarkers.value, ...elementMarkers.value]
+    if (boardingMarker.value) {
+      return [...markers.value, boardingMarker.value, ...elementMarkers.value]
+    }
+    return [...markers.value, ...elementMarkers.value]
   })
   const boardingGateNums = computed<number | null>(() => {
     return boardingGateNum.value
@@ -103,7 +107,7 @@ export const useMapStore = defineStore('map', () => {
         departures.value.push(marker)
         break
       case 'boarding':
-        boardingMarkers.value.push(marker)
+        boardingMarker.value = marker
         break
       case 'element':
         elementMarkers.value.push(marker)
@@ -129,28 +133,40 @@ export const useMapStore = defineStore('map', () => {
     // State 초기화
     markers.value = []
     departures.value = []
-    boardingMarkers.value = []
+    boardingMarker.value = null
     elementMarkers.value = []
     zoomOutMarkers.value = []
-    userMarker.value = null
     selectedMarker.value = null
   }
 
   function hideMarkerByZoomLv(): void {
+    console.log('zoom_change')
     // 한 번에 처리
-    requestAnimationFrame(() => {
-      markers.value.forEach((marker) => {
-        const title = marker.getTitle()
-
-        // 조건 간소화
-        const shouldShow =
-          (title === 'zoomOut' && zoom.value < 17) ||
-          (title === 'departure' && zoom.value >= 17) ||
-          (title === 'element' && zoom.value >= 18) ||
-          title === 'boarding'
-
-        marker.setMap(shouldShow ? mapInstance.value : null)
+    if (zoom.value > 18) {
+      elementMarkers.value.forEach((marker) => {
+        marker.setMap(mapInstance.value)
       })
+      departures.value.forEach((marker) => {
+        marker.setMap(mapInstance.value)
+      })
+      zoomOutMarkers.value.forEach((marker) => {
+        marker.setMap(null)
+      })
+    } else {
+      elementMarkers.value.forEach((marker) => {
+        marker.setMap(null)
+      })
+      departures.value.forEach((marker) => {
+        marker.setMap(null)
+      })
+      zoomOutMarkers.value.forEach((marker) => {
+        marker.setMap(mapInstance.value)
+      })
+    }
+  }
+  function clearAllMapListener(): void {
+    mapListener.value.forEach((listener) => {
+      naver.maps.Event.removeListener(listener)
     })
   }
   function setSelectedMarker(markerData: naver.maps.Marker | null): void {
@@ -227,7 +243,7 @@ export const useMapStore = defineStore('map', () => {
     minZoom,
     maxZoom,
     markers,
-    boardingMarkers,
+    boardingMarker,
     elementMarkers,
     userMarker,
     selectedMarker,
@@ -240,6 +256,7 @@ export const useMapStore = defineStore('map', () => {
     zoomOutMarkers,
     departures,
     isBoardingGate,
+    mapListener,
 
     // Getters
     isInitialized,
@@ -253,6 +270,7 @@ export const useMapStore = defineStore('map', () => {
     setCenter,
     setZoom,
     addMarker,
+    clearAllMapListener,
     clearAllMarkers,
     setSelectedMarker,
     getMarkerBytitle,
