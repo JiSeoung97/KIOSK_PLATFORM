@@ -54,3 +54,4 @@ yarn.lock
 
 #claude
 .claude/
+.clinerules
