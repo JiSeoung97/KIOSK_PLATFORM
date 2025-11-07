@@ -55,3 +55,4 @@ yarn.lock
 #claude
 .claude/
 .clinerules
+.playwright-mcp

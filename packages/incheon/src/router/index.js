@@ -3,6 +3,7 @@ import HomeView from '../views/HomeView.vue'
 import KioskView from '@/views/KioskView.vue'
 import TestShared from '@/views/TestView/TestShared.vue'
 import CongestionView from '@/views/CongestionView.vue'
+import DabeeomapsTestPage from '@/views/TestView/DabeeomapsTestPage.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -25,6 +26,17 @@ const router = createRouter({
       meta: {
         title: '디자인 시스템 테스트',
         bodyClass: 'test-page',
+        removeBodyPadding: false,
+        isKiosk: false,
+      },
+    },
+    {
+      path: '/dabeeomaps-test',
+      name: 'dabeeomaps-test',
+      component: DabeeomapsTestPage,
+      meta: {
+        title: '다비오맵스 테스트',
+        bodyClass: 'dabeeomaps-test-page',
         removeBodyPadding: false,
         isKiosk: false,
       },
