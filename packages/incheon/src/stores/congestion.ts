@@ -114,7 +114,7 @@ export const useCongestionStore = defineStore('congestion', () => {
       if (!groups.has(number)) {
         groups.set(number, {
           departureNumber: number,
-          departureName: `${number}출국장`,
+          departureName: `gate${number}`,
         })
       }
 

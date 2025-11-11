@@ -41,8 +41,9 @@ export const useLocationStore = defineStore('location', () => {
   // State - 경로 정보
   const currentRoute = ref<RoutePoint[]>([])
   const polylines = ref<PolylineData[]>([])
-  const userPolyline = ref<PolylineData | null>(null)
-
+  const departurePolylines = ref<naver.maps.Polyline[]>([])
+  const userPolyline = ref<naver.maps.Polyline | null>(null)
+  const boardingPolyline = ref<naver.maps.Polyline | null>(null)
   // State - 기타
   const isRouteVisible = ref<boolean>(false)
   const selectedDestination = ref<string | null>(null)
@@ -73,7 +74,18 @@ export const useLocationStore = defineStore('location', () => {
   })
 
   // Actions - 위치 관리
-
+  function updatePolyline(): void {
+    if (userPosition.value && userPolyline.value) {
+      const selectedMarker = userPolyline.value?.getPath()[0]
+      const userLocation = new naver.maps.LatLng(userPosition.value?.lat, userPosition.value?.lng)
+      userPolyline.value?.setPath([selectedMarker, userLocation])
+    }
+    if (userPosition.value && boardingPolyline.value) {
+      const selectedMarker = boardingPolyline.value?.getPath()[0]
+      const userLocation = new naver.maps.LatLng(userPosition.value?.lat, userPosition.value?.lng)
+      boardingPolyline.value?.setPath([selectedMarker, userLocation])
+    }
+  }
   /**
    * 사용자 위치 설정
    */
@@ -120,148 +132,14 @@ export const useLocationStore = defineStore('location', () => {
       sessionStorage.removeItem('boardingGate')
     }
   }
-
-  // Actions - 경로 관리
-
   /**
-   * 경로 설정
+   * user to departure 거리 계산
    */
-  function setRoute(route: RoutePoint[]): void {
-    currentRoute.value = route
+  function departureDistance(marker: naver.maps.Marker): number {
+    const departureCoordinate = { lat: marker.getPosition().lat(), lng: marker.getPosition().lng() }
+    if (!userPosition.value) return 0
+    return calculateDistance(userPosition.value, departureCoordinate)
   }
-
-  /**
-   * 경로에 포인트 추가
-   */
-  function addRoutePoint(point: RoutePoint): void {
-    currentRoute.value.push(point)
-  }
-
-  /**
-   * 경로 초기화
-   */
-  function clearRoute(): void {
-    currentRoute.value = []
-    isRouteVisible.value = false
-  }
-
-  /**
-   * 경로 표시/숨김 토글
-   */
-  function toggleRouteVisibility(): void {
-    isRouteVisible.value = !isRouteVisible.value
-  }
-
-  /**
-   * 경로 표시
-   */
-  function showRoute(): void {
-    isRouteVisible.value = true
-  }
-
-  /**
-   * 경로 숨김
-   */
-  function hideRoute(): void {
-    isRouteVisible.value = false
-  }
-
-  // Actions - 폴리라인 관리
-
-  /**
-   * 폴리라인 추가
-   */
-  function addPolyline(polylineData: PolylineData): void {
-    polylines.value.push(polylineData)
-  }
-
-  /**
-   * 폴리라인 제거
-   */
-  function removePolyline(polylineId: string): void {
-    const polyline = polylines.value.find((p) => p.id === polylineId)
-    if (polyline?.polyline) {
-      polyline.polyline.setMap(null)
-    }
-    polylines.value = polylines.value.filter((p) => p.id !== polylineId)
-  }
-
-  /**
-   * 모든 폴리라인 제거
-   */
-  function clearAllPolylines(): void {
-    polylines.value.forEach((polylineData) => {
-      if (polylineData.polyline) {
-        polylineData.polyline.setMap(null)
-      }
-    })
-    polylines.value = []
-  }
-
-  /**
-   * 사용자 경로 폴리라인 설정
-   */
-  function setUserPolyline(polylineData: PolylineData): void {
-    // 기존 사용자 폴리라인 제거
-    if (userPolyline.value?.polyline) {
-      userPolyline.value.polyline.setMap(null)
-    }
-    userPolyline.value = polylineData
-  }
-
-  /**
-   * 사용자 경로 폴리라인 숨김
-   */
-  function hideUserPolyline(): void {
-    if (userPolyline.value?.polyline) {
-      userPolyline.value.polyline.setMap(null)
-    }
-  }
-
-  /**
-   * 사용자 경로 폴리라인 표시
-   */
-  function showUserPolyline(): void {
-    if (userPolyline.value?.polyline) {
-      // TODO: 지도 인스턴스 필요
-      // userPolyline.value.polyline.setMap(map)
-    }
-  }
-
-  /**
-   * 폴리라인 표시/숨김
-   */
-  function togglePolylinesVisibility(visible: boolean): void {
-    polylines.value.forEach((polylineData) => {
-      if (polylineData.polyline) {
-        if (visible) {
-          // TODO: 지도 인스턴스 필요
-          // polylineData.polyline.setMap(map)
-        } else {
-          polylineData.polyline.setMap(null)
-        }
-      }
-    })
-  }
-
-  // Actions - 목적지 관리
-
-  /**
-   * 목적지 설정
-   */
-  function setDestination(destination: string): void {
-    selectedDestination.value = destination
-  }
-
-  /**
-   * 목적지 초기화
-   */
-  function clearDestination(): void {
-    selectedDestination.value = null
-  }
-
-  // Utility Functions
-
   /**
    * 두 좌표 간 거리 계산 (미터 단위)
    * Haversine formula 사용
@@ -287,11 +165,8 @@ export const useLocationStore = defineStore('location', () => {
   function resetLocationState(): void {
     userPosition.value = null
     clearBoardingGate()
-    clearRoute()
-    clearAllPolylines()
-    clearDestination()
-    if (userPolyline.value?.polyline) {
-      userPolyline.value.polyline.setMap(null)
+    if (userPolyline.value) {
+      userPolyline.value.setMap(null)
     }
     userPolyline.value = null
   }
@@ -301,6 +176,8 @@ export const useLocationStore = defineStore('location', () => {
     userPosition,
     boardingGateNumber,
     boardingGatePosition,
+    departurePolylines,
+    boardingPolyline,
 
     // State - 경로
     currentRoute,
@@ -316,34 +193,15 @@ export const useLocationStore = defineStore('location', () => {
     routeDistance,
 
     // Actions - 위치
+    updatePolyline,
     setUserPosition,
     setBoardingGate,
     loadBoardingGateFromStorage,
     clearBoardingGate,
 
-    // Actions - 경로
-    setRoute,
-    addRoutePoint,
-    clearRoute,
-    toggleRouteVisibility,
-    showRoute,
-    hideRoute,
-
-    // Actions - 폴리라인
-    addPolyline,
-    removePolyline,
-    clearAllPolylines,
-    setUserPolyline,
-    hideUserPolyline,
-    showUserPolyline,
-    togglePolylinesVisibility,
-
-    // Actions - 목적지
-    setDestination,
-    clearDestination,
-
     // Utility
     calculateDistance,
+    departureDistance,
     resetLocationState,
   }
 })

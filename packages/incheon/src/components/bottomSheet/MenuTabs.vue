@@ -1,9 +1,11 @@
 <script lang="ts" setup>
 import { ref } from 'vue'
-
+import { useLanguageStore } from '@/stores/language'
 const emit = defineEmits<{
   activeTab: [menu: string]
 }>()
+
+const languageStore = useLanguageStore()
 
 // 동적 클래스
 const isActive = ref<boolean>(true)
@@ -17,10 +19,10 @@ const handleTabClick = (menu: string) => {
 <template>
   <div class="menu">
     <div :class="isActive ? 'menuBtn select' : 'menuBtn'" @click="handleTabClick('congestion')">
-      출국장 혼잡도
+      {{ languageStore.languageDatas.departureHallCongestion }}
     </div>
     <div :class="!isActive ? 'menuBtn select' : 'menuBtn'" @click="handleTabClick('duration')">
-      예상 소요 시간
+      {{ languageStore.languageDatas.estimated }}
     </div>
   </div>
 </template>

@@ -10,10 +10,8 @@ export interface MarkerData {
 
 // 인포윈도우 데이터 인터페이스
 export interface InfoWindowData {
-  id: string
-  content: string
-  position: { lat: number; lng: number }
-  infoWindow?: naver.maps.InfoWindow | null
+  marker?: naver.maps.Marker
+  infoWindow?: naver.maps.InfoWindow
 }
 
 /**
@@ -181,14 +179,6 @@ export const useMapStore = defineStore('map', () => {
     infoWindows.value.push(infoWindowData)
   }
 
-  function removeInfoWindow(infoWindowId: string): void {
-    const infoWindow = infoWindows.value.find((iw) => iw.id === infoWindowId)
-    if (infoWindow?.infoWindow) {
-      infoWindow.infoWindow.close()
-    }
-    infoWindows.value = infoWindows.value.filter((iw) => iw.id !== infoWindowId)
-  }
-
   function closeAllInfoWindows(): void {
     infoWindows.value.forEach((iw) => {
       if (iw.infoWindow) {
@@ -275,7 +265,6 @@ export const useMapStore = defineStore('map', () => {
     setSelectedMarker,
     getMarkerBytitle,
     addInfoWindow,
-    removeInfoWindow,
     closeAllInfoWindows,
     setSelectedInfoWindow,
     setElementVisible,

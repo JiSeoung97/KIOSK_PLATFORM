@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { useUiStore } from '@/stores/ui'
+import { useLanguageStore } from '@/stores/language'
+import { computed } from 'vue'
 
 const props = defineProps<{
   departureName: string
@@ -7,8 +9,12 @@ const props = defineProps<{
   westData?: CongestionData
 }>()
 
+const languageStore = useLanguageStore()
 const uiStore = useUiStore()
-
+const gate = computed((): string => {
+  const key = props.departureName
+  return languageStore.languageDatas[key as keyof typeof languageStore.languageDatas]
+})
 // 클릭 이벤트 emit
 function handleClick(direction: 'east' | 'west') {
   uiStore.selectGate({
@@ -20,7 +26,7 @@ function handleClick(direction: 'east' | 'west') {
 
 <template>
   <tr>
-    <th class="departureName">{{ props.departureName }}</th>
+    <th class="departureName">{{ gate }}</th>
 
     <!-- 서편 -->
     <th class="eastWest" :class="{ skeleton: !westData }">
@@ -36,8 +42,10 @@ function handleClick(direction: 'east' | 'west') {
         }"
         @click="handleClick('west')"
       >
-        <span class="">서편</span>
-        <span class="wait-time" :class="westData.congestionLevel">{{ westData.waitTime }}분</span>
+        <span class="">{{ languageStore.languageDatas.west }}</span>
+        <span class="wait-time" :class="westData.congestionLevel">{{
+          westData.waitTime + languageStore.languageDatas.minute
+        }}</span>
       </div>
     </th>
 
@@ -55,8 +63,10 @@ function handleClick(direction: 'east' | 'west') {
         }"
         @click="handleClick('east')"
       >
-        <span>동편</span>
-        <span class="wait-time" :class="eastData.congestionLevel">{{ eastData.waitTime }}분</span>
+        <span>{{ languageStore.languageDatas.east }}</span>
+        <span class="wait-time" :class="eastData.congestionLevel">{{
+          eastData.waitTime + languageStore.languageDatas.minute
+        }}</span>
       </div>
     </th>
   </tr>

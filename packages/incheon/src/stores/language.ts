@@ -14,6 +14,16 @@ export const useLanguageStore = defineStore('language', () => {
     return languageData[language.value]
   })
 
+  const languageOrigin = (lang: Language): string => {
+    const language = {
+      zh: '中文',
+      ko: '한국어',
+      ja: '日本語',
+      en: 'English',
+    }
+    return language[lang]
+  }
+
   // method
 
   const setlangArray = (lang: Language) => {
@@ -34,6 +44,7 @@ export const useLanguageStore = defineStore('language', () => {
 
     //method
     setlangArray,
+    languageOrigin,
   }
 })
 
