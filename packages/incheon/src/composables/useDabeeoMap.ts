@@ -60,7 +60,9 @@ export const useDabeeoMap = () => {
       if (mapContainer.value) {
         mapContainer.value.addEventListener('poi-click', (e: any) => {
           console.log('🎯 POI 클릭 이벤트 발생!', e.detail)
-          dabeeoStore.selectPOI(e.detail)
+          // poi-click 이벤트는 전체 POI 객체가 아닌 id만 전달할 수 있음
+          // Store에서 ID로 POI를 찾아서 선택하도록 처리
+          dabeeoStore.handlePOIClick(e.detail)
         })
         console.log('✅ poi-click 이벤트 리스너 등록 완료')
       }

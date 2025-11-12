@@ -189,7 +189,33 @@ const selectPOI = (poi: any) => {
  * POI 클릭 핸들러 (이벤트용)
  */
 const handlePOIClick = (poiData: any) => {
-  selectPOI(poiData)
+  console.log('🔍 handlePOIClick 호출됨:', poiData)
+
+  // 다비오맵스는 POI 데이터를 배열로 전달함
+  const poi = Array.isArray(poiData) ? poiData[0] : poiData
+
+  if (!poi) {
+    console.log('❌ POI 데이터 없음')
+    return
+  }
+
+  // titleByLanguages에서 한글 제목 추출
+  let koTitle = poi.title // 기본값
+  if (poi.titleByLanguages && Array.isArray(poi.titleByLanguages)) {
+    const koLang = poi.titleByLanguages.find((lang: any) => lang.lang === 'ko')
+    if (koLang && koLang.text) {
+      koTitle = koLang.text
+    }
+  }
+
+  // POI 객체에 한글 제목 추가
+  const poiWithKoTitle = {
+    ...poi,
+    title: koTitle,
+  }
+
+  console.log('✅ POI 선택:', poiWithKoTitle.title)
+  selectPOI(poiWithKoTitle)
 }
 
 /**
