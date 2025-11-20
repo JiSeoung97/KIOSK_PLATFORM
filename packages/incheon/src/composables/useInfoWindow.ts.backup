@@ -1,0 +1,156 @@
+import { createApp } from 'vue'
+import { createPinia } from 'pinia'
+import InfoWindowComponent from '@/components/InfoWindow.vue'
+import { useMapStore } from '@/stores/map.ts'
+import { useCongestionStore } from '@/stores/congestion'
+import { congestionColor } from '@/utils/utility'
+import { useLanguageStore } from '@/stores/language'
+import { useLocationStore } from '@/stores/location'
+
+export function useInfowindow() {
+  const mapStore = useMapStore()
+  const congestionStore = useCongestionStore()
+  const languageStore = useLanguageStore()
+  const locationStore = useLocationStore()
+
+  // ✅ Map 구조로 변경
+  const mountedApps = new Map<naver.maps.Marker, { app: any; el: HTMLElement }>()
+
+  // ✅ export로 변경
+  const renderInfoWindowComponent = (
+    marker: naver.maps.Marker,
+    congestionData: CongestionData,
+    congestion: 'low' | 'medium' | 'high' | 'veryhigh'
+  ): HTMLElement => {
+    // ✅ 기존 앱 정리
+    const existing = mountedApps.get(marker)
+    if (existing) {
+      existing.app.unmount()
+      existing.el.remove()
+    }
+    const languageDatas = languageStore.languageDatas
+    const distance = locationStore.departureDistance(marker)
+    console.log('distance', distance, 'userPosition : ', locationStore.userPosition)
+    const container = document.createElement('div')
+    const pinia = createPinia()
+    const app = createApp(InfoWindowComponent, {
+      marker,
+      congestionData,
+      congestion,
+      languageDatas,
+      distance,
+    })
+    app.use(pinia)
+    app.mount(container)
+
+    // ✅ Map에 저장
+    mountedApps.set(marker, { app, el: container })
+
+    return container
+  }
+
+  const createdepartureInfoWindow = () => {
+    if (!mapStore.departures) return
+    if (!congestionStore.congestionData) return
+
+    mapStore.departures.forEach((departure, index) => {
+      let data
+      if (index % 2 == 0) {
+        data = congestionStore.congestionData?.[index + 1]
+      } else {
+        data = congestionStore.congestionData?.[index - 1]
+      }
+      if (!data) return
+
+      const congestionLevel = data.congestionLevel
+      if (congestionLevel === 'unknown') return
+
+      const contentElement = renderInfoWindowComponent(
+        departure,
+        data,
+        congestionLevel as 'low' | 'medium' | 'high' | 'veryhigh'
+      )
+
+      const departureInfo = new naver.maps.InfoWindow({
+        content: contentElement,
+        maxWidth: 300,
+        backgroundColor: 'transparent',
+        borderWidth: 0,
+        anchorColor: congestionColor(congestionLevel),
+        disableAnchor: false,
+        disableAutoPan: true,
+      })
+
+      mapStore.infoWindows.push({
+        marker: departure,
+        infoWindow: departureInfo,
+      })
+    })
+  }
+  function getUpdatedInfoWindowContent(marker: naver.maps.Marker): HTMLElement | null {
+    const congestionStore = useCongestionStore()
+
+    const markerIndex = mapStore.departures.indexOf(marker)
+    if (markerIndex === -1) return null
+
+    let data
+    if (markerIndex % 2 == 0) {
+      data = congestionStore.congestionData?.[markerIndex + 1]
+    } else {
+      data = congestionStore.congestionData?.[markerIndex - 1]
+    }
+
+    if (!data) return null
+
+    const congestionLevel = data.congestionLevel
+    if (congestionLevel === 'unknown') return null
+
+    return renderInfoWindowComponent(
+      marker,
+      data,
+      congestionLevel as 'low' | 'medium' | 'high' | 'veryhigh'
+    )
+  }
+  function openInfowindow(marker: naver.maps.Marker): void {
+    if (!mapStore.mapInstance) return
+    const map = mapStore.mapInstance
+
+    mapStore.infoWindows.forEach((infoData) => {
+      if (infoData.marker == marker && infoData.infoWindow) {
+        if (!mapStore.selectedInfoWindow) {
+          // ✅ 열기 전에 최신 content로 업데이트
+          const updatedContent = getUpdatedInfoWindowContent(marker)
+          if (updatedContent) {
+            infoData.infoWindow.setContent(updatedContent)
+          }
+
+          infoData.infoWindow.open(map, marker)
+          mapStore.selectedInfoWindow = infoData.infoWindow
+        } else {
+          infoData.infoWindow.close()
+          mapStore.selectedInfoWindow = null
+        }
+      }
+    })
+  }
+
+  // ✅ cleanup 수정
+  const cleanup = () => {
+    mountedApps.forEach(({ app, el }) => {
+      app.unmount()
+      el.remove()
+    })
+    mountedApps.clear()
+  }
+
+  return {
+    init: () => {
+      mapStore.infoWindows = []
+      createdepartureInfoWindow()
+      mapStore.setupDepartureMarkerListener()
+    },
+    cleanup,
+    renderInfoWindowComponent,
+    openInfowindow,
+  }
+}

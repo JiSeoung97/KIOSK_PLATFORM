@@ -55,6 +55,7 @@ declare global {
         setZIndex(zIndex: number): void
         setClickable(clickable: boolean): void
         setDraggable(draggable: boolean): void
+        setOptions({ visible: boolean }): void
       }
 
       // ========== 오버레이 ==========

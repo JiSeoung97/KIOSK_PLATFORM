@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import EastWest from './EastWest.vue'
 import { useCongestionStore } from '@/stores/congestion'
+import { useLanguageStore } from '@/stores/language'
 import { useUiStore } from '@/stores/ui'
 import { onMounted, onUnmounted } from 'vue'
 
@@ -9,6 +10,7 @@ import { onMounted, onUnmounted } from 'vue'
 
 const congestionStore = useCongestionStore()
 const uiStore = useUiStore()
+const languageStore = useLanguageStore()
 
 function handleClickOutside(event: MouseEvent) {
   const target = event.target as HTMLElement
@@ -35,14 +37,14 @@ onUnmounted(() => {
 <template>
   <div class="tabs">
     <div class="congestionEx">
-      • 제1여객터미널 혼잡도
+      •{{ languageStore.languageDatas.departureHallCongestion }}
       <span class="questionMark">?</span>
     </div>
     <div class="nTime"><p></p></div>
   </div>
   <table id="contents" class="congestion-content hidden">
     <EastWest
-      v-for="group in congestionStore.departureGroups"
+      v-for="group in congestionStore.openGate"
       :key="group.departureNumber"
       :departure-name="group.departureName"
       :east-data="group.east"

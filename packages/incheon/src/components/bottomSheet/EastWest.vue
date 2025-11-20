@@ -115,6 +115,7 @@ tr {
 }
 .departureName {
   width: 30%;
+  font-weight: 500;
 }
 .eastWest {
   height: 2.75rem;

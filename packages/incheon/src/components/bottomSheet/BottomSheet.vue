@@ -1,54 +1,41 @@
 <script setup lang="ts">
 import CongestionTable from './CongestionTable.vue'
 import MenuTabs from './MenuTabs.vue'
-import { ref } from 'vue'
-import { useUiStore } from '@/stores/ui'
-import { useMapStore } from '@/stores/map'
-import { useLocation } from '@/composables/useLocation'
-import { useLocationStore } from '@/stores/location'
+import { computed } from 'vue'
+import { useBottomSheet } from '@/composables/useBottomSheet'
+import { useBottomSheetStore } from '@/stores/bottomSheet'
 
-const activeTab = ref<string>('congestion')
+// BottomSheet 드래그 기능
+const { isDragging, onTouchStart, onTouchMove, onTouchEnd, onMouseDown } = useBottomSheet()
+const bottomSheetStore = useBottomSheetStore()
+// 스타일 계산
+const containerStyle = computed(() => ({
+  height: `${bottomSheetStore.sheetHeight}px`,
+  transition: isDragging.value ? 'none' : 'height 0.3s ease',
+}))
 
-const locationStore = useLocationStore()
-const uiStore = useUiStore()
-const mapStore = useMapStore()
-const location = useLocation()
-
-const handleActiveTab = (active: string) => {
-  activeTab.value = active
-  if (active == 'duration' && mapStore.boardingGateNums != null) {
-    uiStore.openGateModal()
-  }
-}
 const handleLocation = async () => {
   console.log('location')
-  const userLocation = await location.getCurrentPosition()
-  if (userLocation) {
-    const userPosition = { lat: userLocation.lat, lng: userLocation.lng }
-    mapStore.center = userPosition
-    locationStore.setUserPosition(userPosition)
-    mapStore.markerDatas.push({
-      position: userPosition,
-      title: 'user',
-      icon: '<img src="/src/assets/images/user_Location.svg" style="width:30px;height:30px;position:fixed;z-index:10">',
-    })
-    console.log('markerData 추가')
-  }
 }
 </script>
 <template>
-  <div class="bottomSheet-container">
+  <div class="bottomSheet-container" :style="containerStyle">
     <div class="location-box">
       <div class="location" @click="handleLocation">
         <img class="gps" src="@/assets/images/gps_black.svg" />
       </div>
     </div>
-    <MenuTabs @active-tab="handleActiveTab"></MenuTabs>
-    <CongestionTable v-if="activeTab === 'congestion'"></CongestionTable>
-    <!--
-    추후 구현 예정
-    <estimate><estimate>
-    -->
+    <div
+      class="handle"
+      @touchstart="onTouchStart"
+      @touchmove="onTouchMove"
+      @touchend="onTouchEnd"
+      @mousedown="onMouseDown"
+    >
+      <img class="handleImg" src="@/assets/images/handle.svg" />
+    </div>
+    <MenuTabs></MenuTabs>
+    <CongestionTable></CongestionTable>
   </div>
 </template>
 <style scoped>
@@ -80,7 +67,6 @@ const handleLocation = async () => {
   transform: translate(-50%);
   width: 100vw;
   max-width: 430px;
-  min-height: 25rem;
   align-self: center;
   background: linear-gradient(
     to bottom,
@@ -96,5 +82,15 @@ const handleLocation = async () => {
 .location:hover {
   padding: 0;
   border: 1px solid var(--primary-hover);
+}
+.handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  width: 100%;
+  border-radius: 20px 20px 0 0;
+  background-color: var(--bg-white);
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
 }
 </style>

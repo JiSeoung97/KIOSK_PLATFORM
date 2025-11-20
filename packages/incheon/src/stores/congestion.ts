@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { useCongestionAPI } from '@/composables/useCongestionAPI'
+import { openTime } from '@/utils/utility'
 
 /**
  * 혼잡도 데이터 모델
@@ -74,6 +75,18 @@ export const useCongestionStore = defineStore('congestion', () => {
     // ✅ SmartPass가 아닌 게이트만 필터링
     const normalGates = congestionData.value.filter((g) => !SMART_PASS_GATES.includes(g.gateId))
     return normalGates
+  })
+
+  // OpenGate 필터링
+  const openGate = computed<DepartureGroup[]>(() => {
+    if (!departureGroups.value) return []
+    if (openTime()) {
+      return departureGroups.value
+    } else {
+      const openGate = departureGroups.value.filter((g) => !(g.departureName === 'gate1'))
+      console.log('openGate : ', openGate)
+      return openGate
+    }
   })
 
   const minWaitTime = computed<number>(() => {
@@ -318,6 +331,7 @@ export const useCongestionStore = defineStore('congestion', () => {
     sortedByLevel,
     totalGateCount,
     departureGroups,
+    openGate,
 
     // Actions
     fetchCongestionData,

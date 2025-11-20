@@ -4,6 +4,7 @@ import KioskView from '@/views/KioskView.vue'
 import TestShared from '@/views/TestView/TestShared.vue'
 import CongestionView from '@/views/CongestionView.vue'
 import DabeeomapsTestPage from '@/views/TestView/DabeeomapsTestPage.vue'
+// import NaverMapTest from '@/views/TestView/NaverMapTest.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -41,6 +42,17 @@ const router = createRouter({
         isKiosk: false,
       },
     },
+    // {
+    //   path: '/navermaps-test',
+    //   name: 'navermaps-test',
+    //   component: NaverMapTest,
+    //   meta: {
+    //     title: 'navermap테스트',
+    //     bodyClass: 'navermaps-test-page',
+    //     removeBodyPadding: false,
+    //     isKiosk: false,
+    //   },
+    // },
     {
       path: '/:kioskNum(\\d+)',
       name: 'kiosk',

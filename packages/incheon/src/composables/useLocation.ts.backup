@@ -1,5 +1,5 @@
 import { ref } from 'vue'
-
+import { Coordinate, useLocationStore } from '@/stores/location'
 export interface location {
   lat: number
   lng: number
@@ -8,14 +8,15 @@ export interface location {
 }
 
 export function useLocation() {
-  const userLocation = ref<location | null>(null)
-
+  const userLocation = ref<Coordinate | null>(null)
+  let locationStore: ReturnType<typeof useLocationStore> | null = null
   const watchId = ref<number | null>(null)
 
   const lastLocation = ref<location | null>(null)
 
   // GPS 예열 함수
   const warmUpGPS = async () => {
+    locationStore = useLocationStore()
     for (let i = 0; i < 3; i++) {
       try {
         await new Promise((resolve, reject) => {
@@ -130,8 +131,11 @@ export function useLocation() {
     return Math.max(weightedHarmonicMean, standardDeviation, 3)
   }
 
-  const getCurrentPosition = async (): Promise<location | null> => {
+  const getCurrentPosition = async (): Promise<Coordinate | null> => {
     const measurements: location[] = []
+    if (!locationStore) {
+      locationStore = useLocationStore()
+    }
 
     // lastLocation이 있으면 활용
     if (lastLocation.value && watchId.value) {
@@ -194,7 +198,9 @@ export function useLocation() {
         accuracy: result.accuracy,
       }
     }
-    console.log('가중평균 계산 이후 현위치 : ', result)
+    if (userLocation.value) {
+      locationStore?.setUserPosition(userLocation.value)
+    }
     return userLocation.value
   }
 

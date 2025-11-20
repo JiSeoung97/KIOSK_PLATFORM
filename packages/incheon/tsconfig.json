@@ -37,7 +37,8 @@
     "src/**/*.vue",
     "src/**/*.d.ts",
     "src/types/**/*.d.ts",
-    "vite.config.js"
+    "vite.config.js",
+    "src/stores/map.ts.backup"
   ],
   "exclude": ["node_modules", "dist"]
 }

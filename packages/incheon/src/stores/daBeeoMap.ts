@@ -11,7 +11,7 @@ export const useDabeeoStore = defineStore('dabeeo', () => {
   // ========================================
 
   // Map 인스턴스 (useDabeeoMap에서 설정)
-  const mapInstance = ref<DabeeoMap | null>(null)
+  const mapInstance = ref<any>(null)
   const mapData = ref<any>(null)
   const isLoading = ref(false)
   const error = ref<string | null>(null)

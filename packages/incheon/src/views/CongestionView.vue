@@ -2,11 +2,11 @@
 import MapView from './MapView.vue'
 import BottomSheet from '@/components/bottomSheet/BottomSheet.vue'
 import AdModal from '@/components/modals/AdModal.vue'
-import GateModal from '@/components/modals/GateModal.vue'
+// import GateModal from '@/components/modals/GateModal.vue'
 import TrainCenterModal from '@/components/modals/TrainCenterModal.vue'
 import { onMounted } from 'vue'
 import { useUiStore } from '@/stores/ui'
-import { useMapStore } from '@/stores/map'
+import { useMapStore } from '@/stores/map.ts'
 import { useRoute } from 'vue-router'
 
 // 상태관리
@@ -16,29 +16,13 @@ const mapStore = useMapStore()
 // route
 const route = useRoute()
 
-const handleMapReady = async (map: naver.maps.Map) => {
-  mapStore.setMapInstance(map)
-}
-
-const handleMarkerClick = (marker: naver.maps.Marker) => {
-  mapStore.setSelectedMarker(marker)
-  //to do infowindow open로직 추가될 예정
-}
-
 const handleMapClick = (position: { lat: number; lng: number }) => {
   console.log('mapClick ', position)
-  // to do windowinfo 및 eastWest 선택해제 로직 추가 예정
-  mapStore.closeAllInfoWindows()
 }
 
-const handleGateSubmit = (boardingNum: number) => {
-  mapStore.setBoardingGatenum(boardingNum)
-}
-
-// 줌 변경 이벤트
-const handleZoomChanged = (zoomLv: number) => {
-  mapStore.zoom = zoomLv
-}
+// const handleGateSubmit = (boardingNum: number) => {
+//   mapStore.setBoardingGatenum(boardingNum)
+// }
 
 onMounted(() => {
   let kioskNum = Number(route.params.kioskNum) || 1
@@ -49,23 +33,17 @@ onMounted(() => {
 <template>
   <div class="congestion-view">
     <!-- 인천공항 혼잡도 화면 (마이그레이션 예정) -->
-    <MapView
-      :center="mapStore.center"
-      :zoom="mapStore.zoom"
-      @map-ready="handleMapReady"
-      @marker-click="handleMarkerClick"
-      @map-click="handleMapClick"
-      @zoom-changed="handleZoomChanged"
-    ></MapView>
+    <MapView :center="mapStore.center" :zoom="mapStore.zoom" @map-click="handleMapClick"></MapView>
   </div>
   <BottomSheet> </BottomSheet>
 
   <!-- Modal -->
-  <GateModal
+  <!-- 추후 NaverMap으로 복귀하면 탑승게이트 확인을 위해 필요함 -->
+  <!-- <GateModal
     v-if="uiStore.isGateModalOpen"
     @close="uiStore.closeGateModal"
     @submit="handleGateSubmit"
-  />
+  /> -->
 
   <AdModal
     v-if="uiStore.isAdModalOpen"

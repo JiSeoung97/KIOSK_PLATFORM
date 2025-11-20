@@ -105,29 +105,31 @@ export const useMarkerData = (() => {
     return icon
   }
 
+  const departureAnchor = (index: number): naver.maps.Point => {
+    if (index % 2 == 0) {
+      return new naver.maps.Point(15, 30)
+    } else {
+      return new naver.maps.Point(-15, 30)
+    }
+  }
+
   const createMarker = () => {
     departures.forEach((departure: Area, index: number) => {
       const USE_DEPARTURE = 10 // 현재 사용중인 출국장 수
       if (index < USE_DEPARTURE) {
         const marker = new naver.maps.Marker({
           position: new naver.maps.LatLng(departure.position.lat, departure.position.lng),
-          map: null,
+          map: mapStore?.mapInstance,
           title: 'departure',
           icon: {
             content: departureMarkerIcon(index),
             size: new naver.maps.Size(27, 35),
-            anchor: new naver.maps.Point(0, 30),
+            anchor: departureAnchor(index),
           },
+          visible: false,
         })
-        const markerClick = naver.maps.Event.addListener(marker, 'click', () => {
-          if (mapStore) {
-            const position = { lat: marker.getPosition().lat(), lng: marker.getPosition().lng() }
-            mapStore.center = position
-            mapStore.selectedMarker = marker
-          }
-        })
-        mapStore?.mapListener.push(markerClick)
         mapStore?.departures.push(marker)
+
         if (index % 2 == 0) {
           const position = calculateMidPoint(
             departures[index].position,
@@ -143,24 +145,34 @@ export const useMarkerData = (() => {
               anchor: new naver.maps.Point(0, 30),
             },
           })
+
+          const markerClick = naver.maps.Event.addListener(marker, 'click', () => {
+            console.log('marker click')
+            if (mapStore) {
+              mapStore.setZoom(mapStore.zoom + 1)
+            }
+          })
           mapStore?.zoomOutMarkers.push(marker)
+          mapStore?.mapListener.push(markerClick)
         }
       }
     })
   }
+
   const createElementMarker = () => {
     elements.forEach((element: Element) => {
       const marker = new naver.maps.Marker({
         position: new naver.maps.LatLng(element.position.lat, element.position.lng),
-        map: null,
+        map: mapStore?.mapInstance,
         title: 'zoomOut',
         icon: {
           content: elementIcon(element),
           size: new naver.maps.Size(27, 35),
           anchor: new naver.maps.Point(0, 30),
         },
+        visible: false,
       })
-      mapStore?.zoomOutMarkers.push(marker)
+      mapStore?.elementMarkers.push(marker)
     })
   }
 
@@ -192,6 +204,16 @@ export const useMarkerData = (() => {
     })
   }
 
+  const markerLangChange = () => {
+    if (!mapStore?.departures) return
+    mapStore.departures.forEach((marker, index) => {
+      marker.setIcon({
+        content: departureMarkerIcon(index),
+        anchor: departureAnchor(index),
+      })
+    })
+  }
+
   const init = () => {
     markerData()
     mapStore?.clearAllMapListener()
@@ -200,5 +222,5 @@ export const useMarkerData = (() => {
     createElementMarker()
     createBoardingMarker()
   }
-  return { init, createBoardingMarker }
+  return { init, createBoardingMarker, markerLangChange }
 })()

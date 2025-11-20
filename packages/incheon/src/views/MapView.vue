@@ -1,72 +1,21 @@
 <script setup lang="ts">
-import { ref, onMounted, watch, onBeforeUnmount, computed } from 'vue'
-// import { loadNaverMapsSDK } from '@/plugins/naverMaps'
-import { useMapStore } from '@/stores/map'
+import { ref, onMounted } from 'vue'
 import { Language, useLanguageStore } from '@/stores/language'
-import { useUiStore } from '@/stores/ui'
-// import { useMarkerData } from '@/composables/useMarkerData'
 import { useDabeeoMap } from '@/composables/useDabeeoMap'
-
-const props = defineProps<{
-  center: { lat: number; lng: number }
-  zoom: number
-}>()
+import { useDabeeoStore } from '@/stores/daBeeoMap'
 
 const emit = defineEmits<{
-  'map-ready': [map: naver.maps.Map]
-  'marker-click': [marker: naver.maps.Marker]
-  'map-click': [latlng: { lat: number; lng: number }]
-  'zoom-changed': [zoom: number]
+  'map-ready': [map: any]
 }>()
 
 // store
-const mapStore = useMapStore()
-const languageStore = useLanguageStore()
-const uiStore = useUiStore()
 
-const mapInstance = ref<naver.maps.Map | null>(null)
+const languageStore = useLanguageStore()
+const dabeeoStore = useDabeeoStore()
+const mapInstance = ref<any>(null)
 
 // language
 const isSelect = ref<boolean>(true)
-const boardingBtn = computed((): string => {
-  return mapStore.isBoardingGate
-    ? languageStore.languageDatas.boardingGate + ' : ' + mapStore.boardingGateNum
-    : languageStore.languageDatas.boardingGate
-})
-// const initMap = () => {
-//   const mapOptions = {
-//     center: new naver.maps.LatLng(props.center.lat, props.center.lng),
-//     zoom: 16,
-//     mapTypes: new naver.maps.MapTypeRegistry({
-//       normal: naver.maps.NaverStyleMapTypeOptions.getVectorMap(),
-//     }),
-//     mapDataControl: false,
-//     disableKineticPan: false,
-//     tileSpare: 5,
-//     scaleControl: false,
-//     logoControl: true,
-//     logoControlOptions: {
-//       position: naver.maps.Position.TOP_RIGHT,
-//     },
-//     zoomControl: false,
-//     scrollWheel: true,
-//     maxZoom: 20,
-//     minZoom: 15,
-//   }
-
-//   return new naver.maps.Map('map', mapOptions)
-// }
-
-// 지도 이동
-const movePoint = (newCenter: naver.maps.LatLng) => {
-  if (!mapInstance.value) return
-
-  let transition = {
-    duration: 100,
-    easing: 'easeOutCubic',
-  }
-  mapInstance.value.panTo(newCenter, transition)
-}
 
 const handleSelectLang = () => {
   isSelect.value = !isSelect.value
@@ -77,63 +26,12 @@ const handleSelectLangArray = (lang: Language) => {
   isSelect.value = !isSelect.value
   languageStore.setlangArray(lang)
 }
-const handleGateModalOpen = () => {
-  console.log('gatemodal')
-  uiStore.isGateModalOpen = true
-}
-const handleMoveBoardingGate = () => {
-  console.log('moveGate')
-  if (!mapStore.isBoardingGate || mapStore.boardingMarker == null) {
-    console.log('modalOpen')
-    handleGateModalOpen()
-  } else {
-    const position = mapStore.boardingMarker.getPosition()
-    mapStore.center = { lat: position.lat(), lng: position.lng() }
-  }
-}
-watch(
-  () => props.center,
-  (newCenter) => {
-    movePoint(new naver.maps.LatLng(newCenter.lat, newCenter.lng))
-  }
-)
 
-watch(
-  () => mapStore.zoom,
-  (newZoom, oldZoom) => {
-    console.log(newZoom, ', ', oldZoom)
-
-    // 18을 경계로만 실행
-    const crossedBoundary = (oldZoom <= 18 && newZoom > 18) || (oldZoom > 18 && newZoom <= 18)
-
-    if (crossedBoundary) {
-      // mapStore.hideMarkerByZoomLv()
-    }
-  }
-)
 onMounted(async () => {
-  useDabeeoMap().init()
-  // await loadNaverMapsSDK()
-  // mapInstance.value = initMap()
-  // useMarkerData.init()
-
-  // naver.maps.Event.addListener(mapInstance.value, 'click', (e: any) => {
-  //   emit('map-click', { lat: e.coord.lat(), lng: e.coord.lng() })
-  // })
-
-  // naver.maps.Event.addListener(mapInstance.value, 'zoom_changed', (zoom: number) => {
-  //   emit('zoom-changed', zoom)
-  // })
-
-  // emit('map-ready', mapInstance.value)
-})
-
-onBeforeUnmount(() => {
-  mapStore.clearAllMapListener()
-  mapStore.clearAllMarkers()
-  if (mapInstance.value) {
-    mapInstance.value.destroy()
-    mapInstance.value = null
+  await useDabeeoMap().init()
+  if (dabeeoStore.mapInstance) {
+    mapInstance.value = dabeeoStore.mapInstance
+    emit('map-ready', mapInstance.value)
   }
 })
 </script>
@@ -148,13 +46,6 @@ onBeforeUnmount(() => {
           :src="isSelect ? 'src/assets/images/up.svg' : 'src/assets/images/dropDown.svg'"
         />
       </div>
-      <div class="boarding-info" @click="handleMoveBoardingGate">
-        {{ boardingBtn }}
-      </div>
-
-      <div class="boarding-modal-btn" v-if="mapStore.isBoardingGate" @click="handleGateModalOpen">
-        <img class="boarding-icon" src="@/assets/images/boardingIcon.webp" />
-      </div>
     </div>
     <div class="language-change" v-if="isSelect">
       <div
@@ -163,7 +54,7 @@ onBeforeUnmount(() => {
         :key="lang"
         @click="handleSelectLangArray(lang)"
       >
-        {{ `${languageStore.languageOrigin(lang)}(${languageStore.languageDatas[lang]}) ` }}
+        {{ `${languageStore.languageOrigin(lang)}(${languageStore.languageDatas[lang]})` }}
       </div>
     </div>
   </div>
@@ -171,7 +62,7 @@ onBeforeUnmount(() => {
 <style scoped>
 #map {
   width: 100%;
-  height: 60vh;
+  height: 100%;
   z-index: 1;
   position: relative;
 }
@@ -219,49 +110,7 @@ onBeforeUnmount(() => {
   align-items: center;
   padding-left: 5px;
 }
-.boarding-info {
-  display: flex;
-  height: 2rem;
-  width: auto;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-  margin-top: 15px;
-  background-color: var(--bg-white);
-  color: #000;
-  font-size: 0.8rem;
-  border-radius: 15px;
-  align-items: center;
-  justify-content: center;
-  padding: 1px 10px 1px 10px;
-  z-index: 100;
-  margin-left: auto;
-  margin-right: 10px;
-  position: relative;
-  cursor: pointer;
-}
-.boarding-modal-btn {
-  display: flex;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-  z-index: 900;
-  height: 2rem;
-  width: 2rem;
-  padding: 1px;
-  margin-right: 10px;
-  margin-top: 15px;
-  background-color: var(--bg-white);
-  color: var(--bg-black);
-  font-size: 0.8rem;
-  border-radius: 15px 15px 15px 15px;
-  align-items: center;
-  justify-content: center;
-}
-.boarding-info:hover {
-  padding: 0 9px 0 9px;
-  border: 1px solid var(--primary-hover);
-}
-.boarding-icon {
-  height: 20px;
-  width: 20px;
-}
+
 .language-icon {
   height: 1.75vh;
   margin-right: 5px;
