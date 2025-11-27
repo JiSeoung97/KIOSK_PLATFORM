@@ -1,6 +1,7 @@
 import { Language } from '@/stores/language'
 import { IPoi } from 'dabeeomaps/dist/src/model/map/IPoi'
 
+// 혼잡도별 색상 변환
 export const congestionColor = (congestion: string): string => {
   let color: string
   switch (congestion) {
@@ -23,6 +24,7 @@ export const congestionColor = (congestion: string): string => {
   return color
 }
 
+// 1출국장 openTime 체크 함수
 export const openTime = (): boolean => {
   let date = new Date()
   const hour = Number(date.getHours())
@@ -38,6 +40,7 @@ export const openTime = (): boolean => {
   }
 }
 
+//  dabeeo측에서 데이터를 일관되게 넣어주지 않아 언어 맞추기 함수
 export const convertLanguage = (lang: Language, poi: IPoi): string => {
   const title = poi.titleByLanguages.find((title) => title.lang === lang)
 

@@ -86,11 +86,63 @@ pnpm --filter @kiosk/incheon build
 | Script | Description |
 |--------|-------------|
 | `pnpm dev` | 모든 패키지 개발 서버 실행 |
+| `pnpm dev:incheon` | 인천 패키지만 실행 |
 | `pnpm build` | 모든 패키지 빌드 |
+| `pnpm build:incheon` | shared + 인천 빌드 |
 | `pnpm test` | 테스트 실행 |
 | `pnpm lint` | ESLint 실행 |
 | `pnpm format` | Prettier 포맷팅 |
 | `pnpm storybook` | Storybook 실행 |
+
+## 📚 인수인계 문서
+
+**후임자는 반드시 아래 문서들을 읽어주세요!**
+
+### 필독 문서 (우선순위 순)
+
+1. **프로젝트_구조_및_아키텍처.md** ⭐⭐⭐
+   - 위치: `/Users/inofriendsmacmini/Desktop/무제/프로젝트_구조_및_아키텍처.md`
+   - 모노레포 구조, pnpm 사용법, Node.js/NVM 설정
+   - **먼저 읽으세요!**
+
+2. **인수인계_문서.md** ⭐⭐⭐
+   - 위치: `/Users/inofriendsmacmini/Desktop/무제/인수인계_문서.md`
+   - 완료된 기능, 미완성 작업, 알려진 이슈
+
+3. **인수인계_체크리스트.md** ⭐⭐
+   - 위치: `/Users/inofriendsmacmini/Desktop/무제/인수인계_체크리스트.md`
+   - 5일간 단계별 체크리스트
+
+4. **빠른_참조_가이드.md** ⭐⭐
+   - 위치: `/Users/inofriendsmacmini/Desktop/무제/빠른_참조_가이드.md`
+   - 코드 스니펫, 디버깅 방법, API 사용법
+
+### 주요 기능 문서
+
+- **GPS_구현_완료.md**: GPS 좌표 변환 로직
+  - 위치: `/Users/inofriendsmacmini/Desktop/무제/2025-11-26/`
+
+### 날짜별 작업 이력
+
+- **2025-11-25**: 지도 재렌더링 최적화, GPS 시도
+- **2025-11-26**: GPS 좌표 변환 구현, 단위 변환 수정
+- **2025-11-27**: 인수인계 문서 작성
+
+### 📖 읽는 순서
+
+```
+1일차: 프로젝트_구조_및_아키텍처.md
+       → 환경 설정 (Node.js, pnpm)
+       → 개발 서버 실행 확인
+
+2일차: 인수인계_문서.md
+       → 기능 테스트
+       → 코드 읽기
+
+3일차: 빠른_참조_가이드.md 참고하며 실습
+
+※ 인수인계_체크리스트.md를 따라가면 됩니다!
+```
 
 ## 📝 Linear Issues
 
