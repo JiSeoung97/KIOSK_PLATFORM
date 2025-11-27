@@ -24,6 +24,24 @@ export const useLanguageStore = defineStore('language', () => {
     return language[lang]
   }
 
+  const languageIndex = computed((): number => {
+    // 추후 dabeeoMap에 언어 추가 시 여기서 추가
+    let index: number
+    switch (language.value) {
+      case 'en':
+        index = 0
+        break
+      case 'ko':
+        index = 1
+        break
+      default:
+        index = 0
+    }
+
+    console.log('index number : ', index)
+    return index
+  })
+
   // method
 
   const setlangArray = (lang: Language) => {
@@ -41,6 +59,8 @@ export const useLanguageStore = defineStore('language', () => {
 
     // 언어설정
     languageDatas,
+    //
+    languageIndex,
 
     //method
     setlangArray,

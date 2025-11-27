@@ -4,10 +4,13 @@ import MenuTabs from './MenuTabs.vue'
 import { computed } from 'vue'
 import { useBottomSheet } from '@/composables/useBottomSheet'
 import { useBottomSheetStore } from '@/stores/bottomSheet'
+import { useDabeeoStore } from '@/stores/daBeeoMap'
+import Navigate from './navigate.vue'
 
 // BottomSheet 드래그 기능
 const { isDragging, onTouchStart, onTouchMove, onTouchEnd, onMouseDown } = useBottomSheet()
 const bottomSheetStore = useBottomSheetStore()
+const dabeeoStore = useDabeeoStore()
 // 스타일 계산
 const containerStyle = computed(() => ({
   height: `${bottomSheetStore.sheetHeight}px`,
@@ -34,8 +37,9 @@ const handleLocation = async () => {
     >
       <img class="handleImg" src="@/assets/images/handle.svg" />
     </div>
-    <MenuTabs></MenuTabs>
-    <CongestionTable></CongestionTable>
+    <MenuTabs v-if="dabeeoStore.selectedBtn !== 'direction'"></MenuTabs>
+    <CongestionTable v-if="dabeeoStore.selectedBtn !== 'direction'"></CongestionTable>
+    <Navigate v-if="dabeeoStore.selectedBtn === 'direction'"></Navigate>
   </div>
 </template>
 <style scoped>

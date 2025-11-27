@@ -21,14 +21,19 @@
   /* Grays - 배경/텍스트 */
   --gray-50: #f9fafb;
   --gray-100: #f0f0f0;
+  --gray-150: #f7f8f8;
   --gray-200: #e5e7eb;
+  --gray-250: #eeeeee;
   --gray-300: #d1d5db;
   --gray-350: #444444;
+  --grat-375: #4d5562;
   --gray-400: #999999;
+  --gray-425: #989fac;
   --gray-450: #9ca3af;
   --gray-500: #808080;
   --gray-550: #888888;
   --gray-600: #616161;
+  --gray-650: #b6bac340;
   --gray-700: #555555;
   --gray-800: #333333;
   --gray-850: #21212280;
@@ -42,4 +47,11 @@
   --bg-gray-light: #f1f3f5;
   --bg-gray-hover: #f3f4f6;
   --bg-orange: #ff602a;
+
+  /* font color */
+  --font-gray: #989fac;
+
+  /* assets color */
+  --blue-100: #cce2fb;
+  --blue-400: #026ded;
 }

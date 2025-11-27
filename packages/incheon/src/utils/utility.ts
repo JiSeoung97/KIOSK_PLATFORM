@@ -1,3 +1,6 @@
+import { Language } from '@/stores/language'
+import { IPoi } from 'dabeeomaps/dist/src/model/map/IPoi'
+
 export const congestionColor = (congestion: string): string => {
   let color: string
   switch (congestion) {
@@ -33,4 +36,16 @@ export const openTime = (): boolean => {
   } else {
     return false
   }
+}
+
+export const convertLanguage = (lang: Language, poi: IPoi): string => {
+  const title = poi.titleByLanguages.find((title) => title.lang === lang)
+
+  if (title) {
+    console.log('return title:', title.text)
+    return title.text
+  }
+
+  // fallback: 첫 번째 언어 또는 빈 문자열
+  return poi.titleByLanguages.find((title) => title.lang === 'en')?.text || '-'
 }

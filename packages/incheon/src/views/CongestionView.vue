@@ -36,7 +36,6 @@ onMounted(() => {
     <MapView :center="mapStore.center" :zoom="mapStore.zoom" @map-click="handleMapClick"></MapView>
   </div>
   <BottomSheet> </BottomSheet>
-
   <!-- Modal -->
   <!-- 추후 NaverMap으로 복귀하면 탑승게이트 확인을 위해 필요함 -->
   <!-- <GateModal

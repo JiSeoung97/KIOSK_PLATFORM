@@ -35,6 +35,9 @@ export const useDabeeoStore = defineStore('dabeeo', () => {
   const currentRoute = ref<INavigationResponseData | null>(null)
   const isAnimating = ref(false)
 
+  // Poi검색 관리
+  const selectedBtn = ref<'search' | 'direction' | null>(null)
+
   // ========================================
   // Getters
   // ========================================
@@ -49,11 +52,10 @@ export const useDabeeoStore = defineStore('dabeeo', () => {
 
     const route = currentRoute.value.recommendation
     return {
-      totalDistance: route.totalDistance,
-      totalTime: route.totalTime,
-      estimatedMinutes: Math.ceil(route.totalTime / 60),
-      numberOfFloors: route.floorIdList.length,
-      numberOfPoints: route.locations.length,
+      totalDistance: Math.round(route.totalDistance / 100),
+      totalTime: Math.round(route.totalTime / 1000),
+      estimatedMinutes: Math.ceil(route.totalTime / 1000 / 60),
+      locations: route.locations,
     }
   })
 
@@ -77,6 +79,209 @@ export const useDabeeoStore = defineStore('dabeeo', () => {
     mapData.value = null
   }
 
+  /**
+   * GPS 좌표를 맵 x, y 좌표로 변환
+   */
+  function convertGPSToMapCoords(lat: number, lng: number): { x: number; y: number } | null {
+    if (!mapData.value) {
+      console.error('❌ mapData가 없습니다')
+      return null
+    }
+
+    const mapInfo = mapData.value.dataMapInfo?.getMapInfo()
+    if (!mapInfo || !mapInfo.buildings || mapInfo.buildings.length === 0) {
+      console.error('❌ buildings 정보가 없습니다')
+      return null
+    }
+
+    // 첫 번째 building의 GPS 좌표 사용
+    const building = mapInfo.buildings[0]
+
+    // GPS 좌표 확인
+    if (
+      !building.geoLatitudeBottomLeft ||
+      !building.geoLongitudeBottomLeft ||
+      !building.geoLatitudeTopRight ||
+      !building.geoLongitudeTopRight
+    ) {
+      console.error('❌ building에 GPS 좌표 정보가 없습니다')
+      return null
+    }
+
+    // 맵의 GPS 좌표 범위 (간단한 방법: Bottom과 Top의 평균 사용)
+    const latBottom = (building.geoLatitudeBottomLeft + building.geoLatitudeBottomRight) / 2
+    const latTop = (building.geoLatitudeTopLeft + building.geoLatitudeTopRight) / 2
+    const lngLeft = (building.geoLongitudeBottomLeft + building.geoLongitudeTopLeft) / 2
+    const lngRight = (building.geoLongitudeBottomRight + building.geoLongitudeTopRight) / 2
+
+    // GPS 좌표가 맵 범위 내에 있는지 확인
+    if (lat < latBottom || lat > latTop || lng < lngLeft || lng > lngRight) {
+      console.warn('⚠️ GPS 좌표가 맵 범위를 벗어났습니다')
+      console.warn('현재 GPS:', { lat, lng })
+      console.warn('맵 범위:', {
+        lat: `${latBottom.toFixed(6)} ~ ${latTop.toFixed(6)}`,
+        lng: `${lngLeft.toFixed(6)} ~ ${lngRight.toFixed(6)}`,
+      })
+      // 범위 밖이어도 계산은 진행 (근처에 있을 수 있음)
+    }
+
+    // 위도/경도를 0-1 사이의 비율로 변환
+    const latRatio = (lat - latBottom) / (latTop - latBottom)
+    const lngRatio = (lng - lngLeft) / (lngRight - lngLeft)
+
+    // 맵 크기 가져오기
+    const mapSize = mapInfo.size
+    if (!mapSize || !mapSize.width || !mapSize.height) {
+      console.error('❌ 맵 크기 정보가 없습니다')
+      return null
+    }
+
+    // x, y 좌표 계산
+    // 경도(longitude)가 x축, 위도(latitude)가 y축
+    // y축은 위에서 아래로 증가하므로 (1 - latRatio)
+    const x = lngRatio * mapSize.width
+    const y = (1 - latRatio) * mapSize.height
+
+    // 좌표 범위 검증
+    if (x < 0 || x > mapSize.width || y < 0 || y > mapSize.height) {
+      console.warn('⚠️ 계산된 좌표가 맵 범위를 벗어났습니다:', { x, y })
+
+      // 맵 범위 내로 보정 (clamp)
+      const clampedX = Math.max(0, Math.min(x, mapSize.width))
+      const clampedY = Math.max(0, Math.min(y, mapSize.height))
+
+      console.log('📌 보정된 좌표:', { x: clampedX, y: clampedY })
+
+      return { x: clampedX, y: clampedY }
+    }
+
+    return { x, y }
+  }
+
+  /**
+   * 사용자 위치 불러오기 (브라우저 GPS 사용)
+   */
+  async function getCurrentLocation(): Promise<{ x: number; y: number; floorId?: string } | null> {
+    if (!mapData.value) {
+      console.error('❌ mapData가 없습니다')
+      return null
+    }
+
+    try {
+      // 1. 브라우저 GPS 권한 확인 및 좌표 받기
+      if (!navigator.geolocation) {
+        console.error('❌ 브라우저가 Geolocation을 지원하지 않습니다')
+        return null
+      }
+
+      const gpsCoords = await new Promise<{ lat: number; lng: number }>((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            resolve({
+              lat: position.coords.latitude,
+              lng: position.coords.longitude,
+            })
+          },
+          (error) => {
+            reject(error)
+          },
+          {
+            enableHighAccuracy: true,
+            timeout: 5000,
+            maximumAge: 0,
+          }
+        )
+      })
+
+      // 2. GPS 좌표를 맵 x, y 좌표로 변환
+      const mapCoords = convertGPSToMapCoords(gpsCoords.lat, gpsCoords.lng)
+
+      if (!mapCoords) {
+        console.error('❌ GPS 좌표를 맵 좌표로 변환할 수 없습니다')
+        return null
+      }
+
+      // 3. 현재 층 ID 가져오기
+      const floors = mapData.value.dataFloor?.getFloors() || []
+      const defaultFloor = floors.find((f: any) => f.defaultYn === true)
+      const floorId = defaultFloor?.id || floors[0]?.id
+
+      console.log('✅ 맵 좌표:', mapCoords, 'floorId:', floorId)
+
+      return {
+        x: mapCoords.x,
+        y: mapCoords.y,
+      }
+    } catch (error: any) {
+      console.error('❌ GPS 좌표 가져오기 실패:', error.message)
+      return null
+    }
+  }
+
+  /**
+   * 현재 위치를 출발지로 설정
+   */
+  async function setCurrentLocationAsStart(): Promise<boolean> {
+    try {
+      const currentPos = await getCurrentLocation()
+      if (currentPos) {
+        // 현재 층 ID 가져오기
+        let floorId = currentPos.floorId
+
+        if (!floorId && mapData.value) {
+          const floors = mapData.value.dataFloor?.getFloors() || []
+          const defaultFloor = floors.find((f: any) => f.defaultYn === true)
+          floorId = defaultFloor?.id || floors[0]?.id
+        }
+
+        // 현재 위치를 POI 형태로 변환
+        const currentLocationPOI = {
+          id: 'current-location',
+          title: '현재 위치',
+          position: {
+            x: currentPos.x,
+            y: currentPos.y,
+          },
+          floorId: floorId,
+          poiCode: 'current',
+          categoryCode: '',
+          isPoiVisible: true,
+        } as unknown as IPoi
+
+        // Store에 저장
+        startPOI.value = currentLocationPOI
+        statusMessage.value = '✅ 현재 위치를 출발지로 설정'
+
+        return true
+      } else {
+        console.log('⚠️ 현재 위치를 가져올 수 없습니다')
+        statusMessage.value = '⚠️ 현재 위치를 가져올 수 없습니다'
+        return false
+      }
+    } catch (error: any) {
+      console.error('❌ 현재 위치 설정 실패:', error)
+      error.value = '현재 위치 설정 실패'
+      return false
+    }
+  }
+
+  async function autoSetStartLocation(): Promise<boolean> {
+    // 1. startPOI 확인
+    if (startPOI.value) {
+      return true
+    }
+
+    // 2. 현재 위치 시도
+    const currentLocationSet = await setCurrentLocationAsStart()
+    if (currentLocationSet) {
+      return true
+    }
+
+    // 3. 둘 다 실패
+    console.log('⚠️ 출발지 자동 설정 실패')
+    statusMessage.value = '⚠️ 출발지를 직접 선택해주세요'
+    return false
+  }
   // ========================================
   // Actions - POI 관리
   // ========================================
@@ -369,12 +574,13 @@ export const useDabeeoStore = defineStore('dabeeo', () => {
 
       const naviResponse = await mapData.value.getRoute(routeOption)
       console.log('✅ 경로 응답:', naviResponse)
-
+      currentRoute.value = naviResponse
+      console.log(naviResponse)
       if (!naviResponse || !naviResponse.recommendation) {
         throw new Error('경로를 찾을 수 없습니다')
       }
 
-      // 경로 그리기 옵션
+      //경로 그리기 옵션
       const naviOption = {
         origin: {
           markerOptions: {
@@ -402,15 +608,14 @@ export const useDabeeoStore = defineStore('dabeeo', () => {
         },
       }
 
-      // 경로를 지도에 그리기
+      // // 경로를 지도에 그리기
       await mapInstance.value.routeSimulation.set(naviResponse.recommendation, naviOption)
-      currentRoute.value = naviResponse
 
       const startName = startPOI.value.title || '출발지'
       const endName = endPOI.value.title || '도착지'
       const route = naviResponse.recommendation
 
-      console.log('✅ 경로 그리기 성공')
+      // console.log('✅ 경로 그리기 성공')
       statusMessage.value = `✅ 경로 찾기 성공! ${startName} → ${endName} (${route.totalDistance}m, ${Math.ceil(route.totalTime / 60)}분)`
     } catch (err: any) {
       console.error('❌ 경로 찾기 실패:', err)
@@ -480,7 +685,6 @@ export const useDabeeoStore = defineStore('dabeeo', () => {
           isYoyo: true,
         },
       }
-
       mapInstance.value.routeSimulation.start(animOption)
       isAnimating.value = true
       statusMessage.value = '▶️ 모의주행 시작'
@@ -550,6 +754,7 @@ export const useDabeeoStore = defineStore('dabeeo', () => {
     markerIds,
     currentRoute,
     isAnimating,
+    selectedBtn,
 
     // Getters
     hasRoute,
@@ -574,5 +779,7 @@ export const useDabeeoStore = defineStore('dabeeo', () => {
     startAnimation,
     stopAnimation,
     reset,
+    getCurrentLocation,
+    autoSetStartLocation,
   }
 })

@@ -80,8 +80,66 @@ export const useDabeeoMap = () => {
     }
   }
 
+  const reRender = async () => {
+    try {
+      console.log('🔄 지도 재렌더링 시작...')
+
+      // 1. DOM 컨테이너 확인
+      mapContainer.value = document.getElementById('map')
+      if (!mapContainer.value) {
+        throw new Error('지도 컨테이너를 찾을 수 없습니다')
+      }
+
+      // 2. Store에서 기존 데이터 가져오기
+      const storedMaps = new Maps()
+      const storedMapData = dabeeoStore.mapData
+
+      if (!storedMaps || !storedMapData) {
+        console.log('⚠️ 저장된 지도 데이터 없음, 전체 초기화')
+        await init()
+        return
+      }
+
+      // 3. showMap()만 다시 호출 (빠름!)
+      dabeeoStore.isLoading = true
+      dabeeoStore.statusMessage = '지도 재렌더링 중...'
+
+      const mapOption = {
+        camera: CAMERA_TYPE.D2,
+      }
+
+      const map = await storedMaps.showMap(mapContainer.value, mapOption, storedMapData)
+
+      if (!map) {
+        throw new Error('지도 렌더링 실패')
+      }
+
+      console.log('✅ 지도 재렌더링 완료')
+
+      // 4. Store 업데이트
+      dabeeoStore.setMapInstance(map, storedMapData)
+
+      // 5. POI 클릭 이벤트 재등록
+      if (mapContainer.value) {
+        mapContainer.value.addEventListener('poi-click', (e: any) => {
+          console.log('🎯 POI 클릭 이벤트 발생!', e.detail)
+          dabeeoStore.handlePOIClick(e.detail)
+        })
+        console.log('✅ poi-click 이벤트 리스너 재등록 완료')
+      }
+
+      dabeeoStore.statusMessage = '✅ 지도 재렌더링 완료!'
+      dabeeoStore.isLoading = false
+    } catch (err: any) {
+      console.error('❌ 재렌더링 실패:', err)
+      console.log('⚠️ 전체 초기화로 폴백')
+      await init()
+    }
+  }
+
   return {
     mapContainer,
     init,
+    reRender,
   }
 }

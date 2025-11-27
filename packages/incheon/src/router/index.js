@@ -4,6 +4,7 @@ import KioskView from '@/views/KioskView.vue'
 import TestShared from '@/views/TestView/TestShared.vue'
 import CongestionView from '@/views/CongestionView.vue'
 import DabeeomapsTestPage from '@/views/TestView/DabeeomapsTestPage.vue'
+import SearchPOI from '@/views/SearchPOI.vue'
 // import NaverMapTest from '@/views/TestView/NaverMapTest.vue'
 
 const router = createRouter({
@@ -71,6 +72,18 @@ const router = createRouter({
       meta: {
         title: '인천공항 혼잡도',
         bodyClass: 'congestion-view',
+        removeBodyPadding: true,
+        isKiosk: true,
+        fullscreen: true,
+      },
+    },
+    {
+      path: '/congestion/poiSearch',
+      name: 'SearchPoi',
+      component: SearchPOI,
+      meta: {
+        title: '인천공항 Poi검색',
+        bodyClass: 'search',
         removeBodyPadding: true,
         isKiosk: true,
         fullscreen: true,
