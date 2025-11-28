@@ -5,7 +5,7 @@ import { computed } from 'vue'
 import { useBottomSheet } from '@/composables/useBottomSheet'
 import { useBottomSheetStore } from '@/stores/bottomSheet'
 import { useDabeeoStore } from '@/stores/daBeeoMap'
-import Navigate from './navigate.vue'
+import Navigate from './Navigate.vue'
 
 // BottomSheet 드래그 기능
 const { isDragging, onTouchStart, onTouchMove, onTouchEnd, onMouseDown } = useBottomSheet()
